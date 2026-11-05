@@ -6,7 +6,7 @@
 
 - 安装专项 85 项通过：VC 缺失 / 旧 / 同或新 / 坏值、成功 / 取消 / 失败 / 3010 / 1638 复核、VC 在前、重复点击防重入、3010 不调用驱动、同一启动周期阻止启动、启动标识变化后清除；驱动 SCM 已安装 / 未运行状态；HRESULT 形式的 1602 / 1223 / 1638 分类；坏运行库哈希拒绝。
 - 最终编辑器 / 桌面检查共 1,718 项通过，**已包含上述 85 项安装专项**，不重复相加为 1,803。另通过 7 项真实输入窗口生命周期检查：使用 driver defaults 与 in-memory themes 隔离，不写 driver、不模拟物理鼠标；不覆盖主题 XML 序列化。
-- `--extract-only` 纯解包验证通过：内置文件、SHA-256 与许可齐全。`VC_redist.x64.exe` 为 26,335,768 bytes、SHA-256 `cc0ff0eb1dc3f5188ae6300faef32bf5beeba4bdd6e8e445a9184072096b713b`，Microsoft 签名有效；`rawaccel.sys` 为 57,032 bytes、SHA-256 `8a62c4deef2774b43a7363b352eda79897533a1080c9c26ffeff0559e43358d7`，签名有效；原官方 `installer.exe` 为 39,424 bytes、SHA-256 `b3b4948de9470a5727390ed016507b59d2c628463e42aaf1b75e906ee04f58a9`，**NotSigned**，以固定 hash 确认原件，不把它称为签名安装器。
+- `--extract-only` 纯解包验证通过：内置文件、SHA-256 与许可齐全。`VC_redist.x64.exe` 为 25,635,768 bytes、SHA-256 `cc0ff0eb1dc3f5188ae6300faef32bf5beeba4bdd6e8e445a9184072096b713b`，Microsoft 签名有效；`rawaccel.sys` 为 57,032 bytes、SHA-256 `8a62c4deef2774b43a7363b352eda79897533a1080c9c26ffeff0559e43358d7`，签名有效；原官方 `installer.exe` 为 39,424 bytes、SHA-256 `b3b4948de9470a5727390ed016507b59d2c628463e42aaf1b75e906ee04f58a9`，**NotSigned**，以固定 hash 确认原件，不把它称为签名安装器。
 - 最终 EXE 为 26,334,720 bytes，SHA-256 `8624913058bd2cc3adb15c830195dec99dc88e08dffdfb8175bb4f3cac178fe7`，FileVersion 0.6.0.0，ProductVersion 0.6.0-preview；未重编译、未替换字节。
 - 模拟安装引导页以 1280×860 高 DPI 离屏渲染通过，实际检查无裁切。该图是模拟布局，不是干净系统安装截图。
 - 未验证：真实干净 Windows 实装、真实 UAC 取消与重试、厂商许可界面、真实 3010 重启后生效、1638 的另一版本场景。所有等待重启 / 取消等自动测试均为替身结果，不能写成实机验收。
