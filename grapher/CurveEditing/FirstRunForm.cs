@@ -1,133 +1,250 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
-using System.Linq;
 using System.Security.Cryptography;
+using System.Text;
 using System.Threading;
 using System.Windows.Forms;
-using Microsoft.Win32;
+using grapher.Setup;
 using Newtonsoft.Json;
 
 namespace grapher.CurveEditing
 {
-    public sealed class DriverSetupResult
-    {
-        public bool Success { get; set; }
-        public string Message { get; set; }
-    }
-
+    /// <summary>
+    /// Fallback shown only when the mixed-mode backend cannot start. The normal
+    /// first-run path is the standalone launcher; this page reuses the same
+    /// setup coordinator and the bundled offline Microsoft runtime.
+    /// </summary>
     public sealed class FirstRunForm : StudioForm
     {
-        private readonly Label detail;
-        private readonly Button install, restart;
-        private readonly System.Windows.Forms.Timer poll;
+        private readonly SetupPanel panel;
+        private static string ResultPath { get { return Path.Combine(Application.StartupPath, "driver-install-result.json"); } }
         public bool ReadyToOpen { get; private set; }
-        private static string ResultPath => Path.Combine(Application.StartupPath, "driver-install-result.json");
-        public FirstRunForm(string reason)
+
+        public FirstRunForm(string reason) : this(reason, CreateDefaultCoordinator())
+        {
+        }
+
+        public FirstRunForm(string reason, SetupCoordinator coordinator)
         {
             SuspendLayout();
             AutoScaleMode = AutoScaleMode.None;
-            Text = "欢迎使用轻移 LightMove"; ClientSize = new Size(660, 440);
-            Font = new Font(LightTheme.FontFamily, 11); BackColor = LightTheme.Page; ForeColor = LightTheme.Ink;
-            StartPosition = FormStartPosition.CenterScreen; Resizable = false; MaximizeBox = false;
+            Text = "轻移 LightMove";
+            ClientSize = new Size(640, 430);
+            Font = new Font(LightTheme.FontFamily, 11);
+            BackColor = LightTheme.Surface;
+            ForeColor = LightTheme.Ink;
+            StartPosition = FormStartPosition.CenterScreen;
+            Resizable = false;
+            MaximizeBox = false;
+            MinimizeBox = true;
             ModernWindow.Attach(this);
-            var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(30), ColumnCount = 1, RowCount = 6 };
-            foreach (int h in new[] { 54, 61, 115, 55, 55, 0 }) layout.RowStyles.Add(h == 0 ? new RowStyle(SizeType.Percent, 100) : new RowStyle(SizeType.Absolute, h));
-            Controls.Add(layout);
-            layout.Controls.Add(new Label { Text = "更顺手，从这里开始。", Font = new Font(Font.FontFamily, 22, FontStyle.Bold), AutoSize = true });
-            layout.Controls.Add(new Label { Text = "首次使用需要安装官方鼠标驱动，然后重启一次。\n之后就可以慢移精调、快移跨屏，用红点观察自己的手感。", Dock = DockStyle.Fill });
-            detail = new Label { Dock = DockStyle.Fill, ForeColor = LightTheme.Secondary, Text = "尚未检测到可用的鼠标驱动。\n\n点击下方按钮开始安装，并完成 Windows 管理员授权。\n安装完成后，保存工作并重启一次即可开始。" };
-            var detailPanel = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2 };
-            detailPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 100)); detailPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 24));
-            detailPanel.Controls.Add(detail, 0, 0);
-            var technical = new LinkLabel { Text = "查看检测详情", AutoSize = true, LinkColor = LightTheme.Accent };
-            technical.LinkClicked += (s,e) => MessageBox.Show(this, reason, "驱动检测详情", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            detailPanel.Controls.Add(technical, 0, 1); layout.Controls.Add(detailPanel);
-            var actions = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
-            install = Button("安装所需驱动", LightTheme.Accent);
-            restart = Button("保存工作后重启", LightTheme.SurfaceAlt); restart.Enabled = false;
-            var retry = Button("重新检测并打开", LightTheme.SurfaceAlt);
-            actions.Controls.AddRange(new Control[] { install, restart, retry }); layout.Controls.Add(actions);
-            layout.Controls.Add(new Label { Text = "社区体验版 · 基于 Raw Accel\n保留官方签名驱动与 MIT 许可证。软件不会自动重启电脑。", Dock = DockStyle.Fill, ForeColor = LightTheme.Secondary, Font = new Font(Font.FontFamily, 10) });
-            var runtime = new LinkLabel { Text = "缺少运行库？打开 Microsoft 官方安装页面", AutoSize = true, LinkColor = LightTheme.Accent };
-            runtime.LinkClicked += (s, e) => Process.Start(new ProcessStartInfo("https://aka.ms/vs/17/release/vc_redist.x64.exe") { UseShellExecute = true }); layout.Controls.Add(runtime);
-            poll = new System.Windows.Forms.Timer { Interval = 500 };
-            poll.Tick += (s, e) =>
+
+            panel = new SetupPanel(coordinator, reason) { Dock = DockStyle.Fill, Name = "SetupPanel" };
+            panel.ReadyToLaunch += () =>
             {
-                if (!File.Exists(ResultPath)) return;
-                try
-                {
-                    var result = JsonConvert.DeserializeObject<DriverSetupResult>(File.ReadAllText(ResultPath));
-                    poll.Stop(); install.Enabled = !result.Success; restart.Enabled = result.Success;
-                    detail.Text = result.Success ? "安装完成。\n\n请先保存工作，再重启电脑。重启后双击轻移，即可开始调节。" : "安装未完成：\n" + result.Message;
-                }
-                catch (IOException) { }
+                ReadyToOpen = true;
+                Close();
             };
-            install.Click += (s, e) =>
-            {
-                try
-                {
-                    if (File.Exists(ResultPath)) File.Delete(ResultPath);
-                    Process.Start(new ProcessStartInfo(Application.ExecutablePath, "--install-driver-helper") { UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden });
-                    install.Enabled = false; detail.Text = "正在安装官方驱动，请完成 Windows 管理员授权。"; poll.Start();
-                }
-                catch (Exception ex) { detail.Text = "安装尚未开始：" + ex.Message; }
-            };
-            retry.Click += (s, e) =>
-            {
-                try { VersionHelper.ValidOrThrow(); ReadyToOpen = true; Close(); }
-                catch (Exception ex) { detail.Text = "驱动还没有就绪。若刚安装，请先重启电脑。\n\n" + ex.Message; }
-            };
-            restart.Click += (s, e) =>
-            {
-                if (MessageBox.Show(this, "请先保存所有工作。现在重启电脑吗？", "重启以启用驱动", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
-                    Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "shutdown.exe"), "/r /t 0") { UseShellExecute = false, CreateNoWindow = true });
-            };
-            FormClosed += (s, e) => poll.Stop();
+            Controls.Add(panel);
+
             using (var display = CreateGraphics())
                 Scale(new SizeF(display.DpiX / 96f, display.DpiY / 96f));
             ResumeLayout(true);
         }
-        private Button Button(string text, Color color) => new StudioButton { Text = text, Width = 185, Height = 38, FlatStyle = FlatStyle.Flat, BackColor = color, ForeColor = color == LightTheme.Accent ? LightTheme.AccentInk : ForeColor, Margin = new Padding(0, 0, 10, 0) };
-        protected override void Dispose(bool disposing) { if (disposing) poll?.Dispose(); base.Dispose(disposing); }
-        private static string Hash(string path)
+
+        private static SetupCoordinator CreateDefaultCoordinator()
         {
-            using (var sha = SHA256.Create()) using (var file = File.OpenRead(path))
-                return BitConverter.ToString(sha.ComputeHash(file)).Replace("-", "");
+            var vc = new VcRuntimeProbe(new RegistryVcRegistryReader(), VcRedistInfo.MinimumVersion);
+            var driver = new DriverRuntimeProbe(new RegistryDriverRegistryReader(), new SystemDriverFileProbe(), new ServiceControllerDriverStateReader());
+            var runner = new SystemSetupRunner(Application.StartupPath, Application.ExecutablePath);
+            return new SetupCoordinator(vc, driver, runner, TimeSpan.FromSeconds(10),
+                new WindowsBootIdProvider(), new FileSetupStateStore(Application.StartupPath));
         }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            if (panel != null && panel.IsBusy)
+            {
+                e.Cancel = true;
+                MessageBox.Show(this, "安装仍在进行。请先完成 Windows 安装窗口，或等待当前步骤结束。",
+                    "安装进行中", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            base.OnFormClosing(e);
+        }
+
+        /// <summary>
+        /// Elevated helper entry point. Every path and both binaries are fixed
+        /// by this assembly; the helper never accepts a command from JSON.
+        /// </summary>
         public static void InstallDriverHelper()
         {
-            var result = new DriverSetupResult();
-            try
+            var result = new DriverInstallResult();
+            using (var mutex = new Mutex(false, "Local\\LightMoveDriverInstall"))
             {
-                string root = Application.StartupPath, installer = Path.Combine(root, "installer.exe");
-                string source = Path.Combine(root, "driver", "rawaccel.sys");
-                const string driverHash = "8A62C4DEEF2774B43A7363B352EDA79897533A1080C9C26FFEFF0559E43358D7";
-                if (Hash(source) != driverHash || Hash(installer) != "B3B4948DE9470A5727390ED016507B59D2C628463E42AAF1B75E906EE04F58A9")
-                    throw new ApplicationException("驱动或安装器与官方发布包不一致，请重新获取完整软件包。");
-                using (var process = Process.Start(new ProcessStartInfo(installer) { WorkingDirectory = root, UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true }))
+                bool acquired = false;
+                try { acquired = mutex.WaitOne(0); }
+                catch (AbandonedMutexException) { acquired = true; }
+                if (!acquired)
                 {
-                    var deadline = DateTime.UtcNow.AddSeconds(20);
-                    while (DateTime.UtcNow < deadline)
-                    {
-                        using (var service = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\rawaccel"))
-                        using (var mouse = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Class\{4d36e96f-e325-11ce-bfc1-08002be10318}"))
-                        {
-                            var filters = mouse?.GetValue("UpperFilters") as string[];
-                            string target = Path.Combine(Environment.SystemDirectory, "drivers", "rawaccel.sys");
-                            if (service != null && filters != null && filters.Contains("rawaccel") && filters.Contains("mouclass") && File.Exists(target) && Hash(target) == driverHash)
-                            { result.Success = true; break; }
-                        }
-                        if (process.HasExited) break;
-                        Thread.Sleep(200);
-                    }
-                    if (!process.WaitForExit(500)) { process.Kill(); process.WaitForExit(1000); }
-                    result.Message = result.Success ? "官方驱动已安装，需要重启。" : process.StandardOutput.ReadToEnd() + process.StandardError.ReadToEnd();
+                    result.Message = "另一个驱动安装步骤正在进行。";
+                    WriteResult(result);
+                    return;
+                }
+
+                try
+                {
+                    InstallDriverCore(result);
+                }
+                catch (Exception ex)
+                {
+                    result.Success = false;
+                    result.Message = ex.Message;
+                }
+                finally
+                {
+                    WriteResult(result);
+                    try { mutex.ReleaseMutex(); }
+                    catch (ApplicationException) { }
                 }
             }
-            catch (Exception ex) { result.Message = ex.Message; }
-            File.WriteAllText(ResultPath, JsonConvert.SerializeObject(result));
+        }
+
+        private static void InstallDriverCore(DriverInstallResult result)
+        {
+            string root = Application.StartupPath;
+            string installer = Path.Combine(root, OfficialPackageHashes.InstallerFileName);
+            string source = Path.Combine(root, OfficialPackageHashes.DriverRelativePath);
+
+            if (!File.Exists(source) || !File.Exists(installer))
+                throw new ApplicationException("随附的官方驱动或安装器缺失，请重新获取完整软件包。");
+            if (!string.Equals(Hash(source), OfficialPackageHashes.DriverSha256, StringComparison.OrdinalIgnoreCase) ||
+                !string.Equals(Hash(installer), OfficialPackageHashes.InstallerSha256, StringComparison.OrdinalIgnoreCase))
+                throw new ApplicationException("驱动或安装器与官方 v1.7.1 发布包不一致，请重新获取完整软件包。");
+
+            // Keep read locks on both verified files until the elevated
+            // installer exits. This narrows the writable-directory replacement
+            // window without asking the user for a second authorization.
+            using (var installerLock = new FileStream(installer, FileMode.Open, FileAccess.Read, FileShare.Read))
+            using (var driverLock = new FileStream(source, FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                // Re-hash the exact files while the read locks are held.
+                if (!string.Equals(Hash(source), OfficialPackageHashes.DriverSha256, StringComparison.OrdinalIgnoreCase) ||
+                    !string.Equals(Hash(installer), OfficialPackageHashes.InstallerSha256, StringComparison.OrdinalIgnoreCase))
+                    throw new ApplicationException("驱动或安装器在安装前发生变化，已拒绝执行。");
+
+                var output = new StringBuilder();
+                var start = new ProcessStartInfo(installer)
+                {
+                    WorkingDirectory = root,
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true
+                };
+                using (var process = Process.Start(start))
+                {
+                    if (process == null) throw new ApplicationException("无法启动官方驱动安装器。");
+                    process.OutputDataReceived += (s, e) => { if (e.Data != null) lock (output) output.AppendLine(e.Data); };
+                    process.ErrorDataReceived += (s, e) => { if (e.Data != null) lock (output) output.AppendLine(e.Data); };
+                    process.BeginOutputReadLine();
+                    process.BeginErrorReadLine();
+
+                    var probe = new DriverRuntimeProbe(new RegistryDriverRegistryReader(), new SystemDriverFileProbe(), new ServiceControllerDriverStateReader());
+                    bool installed = false;
+                    DateTime deadline = DateTime.UtcNow.AddMinutes(30);
+                    while (DateTime.UtcNow < deadline)
+                    {
+                        installed = probe.Probe().IsInstalled;
+                        if (installed) break;
+                        if (process.HasExited) break;
+                        Thread.Sleep(500);
+                    }
+
+                    if (installed)
+                    {
+                        result.Success = true;
+                        result.NeedsRestart = true;
+                        result.Message = "官方鼠标驱动已安装，需要重启后生效。";
+                        if (!process.HasExited)
+                        {
+                            try { process.Kill(); process.WaitForExit(1500); }
+                            catch (Exception) { }
+                        }
+                        return;
+                    }
+
+                    if (process.HasExited)
+                    {
+                        // Give the installer a short settle window, then check
+                        // again. A zero exit code is never accepted on its own.
+                        for (int i = 0; i < 10 && !installed; i++)
+                        {
+                            Thread.Sleep(500);
+                            installed = probe.Probe().IsInstalled;
+                        }
+                        if (installed)
+                        {
+                            result.Success = true;
+                            result.NeedsRestart = true;
+                            result.Message = "官方鼠标驱动已安装，需要重启后生效。";
+                            return;
+                        }
+
+                        result.ExitCode = SafeExitCode(process);
+                        if (InstallerExitCodes.IsCancelled(result.ExitCode))
+                        {
+                            result.Cancelled = true;
+                            result.Message = "已取消官方鼠标驱动安装。";
+                        }
+                        else if (InstallerExitCodes.IsAlreadyInstalled(result.ExitCode))
+                        {
+                            result.Message = "系统报告已有其他版本的官方驱动，但当前版本未就绪。请重启后重新检测。";
+                        }
+                        else
+                        {
+                            string text = OutputText(output);
+                            result.Message = string.IsNullOrWhiteSpace(text)
+                                ? "官方鼠标驱动安装未完成（退出代码 " + InstallerExitCodes.Format(result.ExitCode) + "）。"
+                                : text;
+                        }
+                        return;
+                    }
+
+                    result.Message = "官方鼠标驱动安装时间较长，仍在进行。请完成安装窗口后重新检测；本次没有把安装标记为成功。";
+                }
+            }
+        }
+
+        private static void WriteResult(DriverInstallResult result)
+        {
+            try { File.WriteAllText(ResultPath, JsonConvert.SerializeObject(result)); }
+            catch (Exception) { }
+        }
+
+        private static int SafeExitCode(Process process)
+        {
+            try { return process.ExitCode; }
+            catch (Exception) { return -1; }
+        }
+
+        private static string OutputText(StringBuilder output)
+        {
+            lock (output)
+            {
+                string text = output.ToString().Trim();
+                if (text.Length > 800) text = text.Substring(0, 800) + "…";
+                return text;
+            }
+        }
+
+        private static string Hash(string path)
+        {
+            using (var sha = SHA256.Create())
+            using (var file = File.OpenRead(path))
+                return BitConverter.ToString(sha.ComputeHash(file)).Replace("-", "").ToUpperInvariant();
         }
     }
 }

@@ -8,6 +8,14 @@
 
 本仓库是 LightMove 的独立维护仓库 [skystart233-code/LightMove](https://github.com/skystart233-code/LightMove)，默认分支为 `main`。迁移完成后，历史仓库 [skystart233-code/rawaccel](https://github.com/skystart233-code/rawaccel) 保留为公开存档。
 
+0.6.0-preview 起，发行版是一个离线单文件 EXE：轻移程序、官方 Raw Accel v1.7.1 驱动与安装器、Microsoft Visual C++ 2015-2022 Redistributable (x64) 都在同一个文件内。首次运行时先准备运行环境，再按引导安装官方驱动；运行时不需要联网下载运行库或驱动。Microsoft 安装程序保持原样，安装时保留其许可与 Windows 管理员授权界面。
+
+[下载 0.6.0-preview](https://github.com/skystart233-code/LightMove/releases/tag/v0.6.0-preview)：主下载为单个约 26.3 MB 的 EXE。同一 Release 另附 `.sha256`、从该 tag 生成的源代码 ZIP 与 `SHA256SUMS.txt`，供校验和源码查阅；普通使用只需 EXE。
+
+![模拟的离线安装引导页，1280×860](doc/assets/lightmove-setup-offline.png)
+
+<sub>上图为模拟引导布局，用于说明「运行环境 → 鼠标驱动」的安装顺序，不是干净系统安装截图。</sub>
+
 项目基于 [RawAccelOfficial/rawaccel v1.7.1](https://github.com/RawAccelOfficial/rawaccel/releases/tag/v1.7.1) 的非官方界面汉化与桌面扩展。Raw Accel 的驱动、封装库与算法版权归上游作者；轻移的界面与桌面交互为社区修改，不代表全部原创，也不是 Raw Accel 官方发行版。保留上游 MIT 许可证和作者署名。
 
 汉化范围：主窗口、菜单、八种曲线名称、参数标签、图表标题/图例、设备窗口、关于窗口、查找表校验提示、常见的未安装驱动提示。曲线保留英文名称便于对照官方文档。底层库返回的部分诊断文字、官方安装器及卸载器保留原文。
@@ -16,11 +24,11 @@
 
 ## 使用
 
-1. 双击 `轻移LightMove.exe`。启动器会把必要文件解包到当前用户的 `%LocalAppData%\Programs\LightMove`，之后打开现代中文首页。
-2. 驱动已安装并已重启的电脑可直接使用；新电脑会显示安装引导，按提示安装随附官方签名驱动并重启一次。软件不会自动重启。
-3. 先移动鼠标观察红点，再拖动附近的蓝色圆点：向上拖更快，向下拖更稳。
-4. 可从“精细办公 / 均衡顺手 / 快速跨屏”选择预览起点；满意后点“应用曲线”才会改变设置。
-5. 首页按钮固定在底部；高缩放、小窗口时可滚动查看其余内容。首页已移除原版高级面板入口，常用调节集中在同一页面。
+1. 双击约 26.3 MB 的 `LightMove-0.6.0-preview-windows-x64.exe`。启动器把内置文件解包到当前用户的 `%LocalAppData%\Programs\LightMove`，并在加载轻移主程序前检查 Visual C++ x64 运行环境和官方鼠标驱动。
+2. 环境已就绪时只启动轻移。缺少组件时显示一屏白色引导：「运行环境」「鼠标驱动」两个状态，以及主按钮「安装并打开」或「打开轻移」。顺序固定为 Microsoft VC++ 运行库在前、官方鼠标驱动在后。
+3. 安装时保留 Microsoft 原版界面、许可和 Windows 管理员授权；驱动保留官方签名安装与管理员授权。取消 UAC 或安装取消后可以重试，失败不会标记为成功，也不会启动依赖尚未满足的主程序。已安装同版本或更新版本的运行库会跳过；已经安装并启用兼容版本的驱动可直接使用。
+4. 运行库或驱动安装后需要重启时，引导页会给出「保存工作后重启」和「稍后」，软件不会自动重启。等待重启的记录绑定当前 Windows 启动周期：同一启动周期内关闭再打开仍显示等待重启，不会重复安装；真正重启后自动清除并重新检测。
+5. 进入首页后，先移动鼠标观察红点，再拖动附近的蓝色圆点：向上拖更快，向下拖更稳。可从“精细办公 / 均衡顺手 / 快速跨屏”选择预览起点；满意后点“应用曲线”才会改变设置。
 
 源码构建目录中的 `rawaccel.exe` 也默认打开现代首页；`--legacy` 打开中文原版高级界面。首页「偏好设置」可管理摇晃放大指针、登录 Windows 后自启，以及开机时收进托盘、关闭或最小化时收进托盘。开机自启默认关闭，只为当前用户设置，无需管理员权限；Windows 启动应用中的禁用状态优先。
 
@@ -79,7 +87,7 @@
 
 原图表默认关闭框选缩放，避免拖动时只剩一小段曲线。“图表 → 重置图表视图”可恢复完整视图；需要时可重新勾选“允许框选缩放”。
 
-适用官方 v1.7.1 发布包支持的 Windows 10/11 x64。依赖 .NET Framework 4.7.2+ 和 Visual C++ 2019 x64 运行库，具体要求以[官方指南](https://github.com/RawAccelOfficial/rawaccel/blob/v1.7.1/doc/Guide.md)为准。
+适用官方 v1.7.1 发布包支持的 Windows 10/11 x64。系统前提仍是 .NET Framework 4.7.2+；Visual C++ 2015-2022 x64 运行库已随 0.6.0 单文件附带，缺失时会先引导安装。缺少 .NET Framework 4.7.2 的精简系统不能仅靠本 EXE 离线运行。具体要求以[官方指南](https://github.com/RawAccelOfficial/rawaccel/blob/v1.7.1/doc/Guide.md)为准。
 
 ## “少挪鼠标，慢速精调”的调节方向
 
@@ -90,31 +98,34 @@
 - 曲线中的“线性 Linear”仍然是加速模式；关闭加速应选择“关闭 Off”。
 - 右侧“当前值”显示已生效参数。修改输入框后，点击“应用”才写入驱动；“重置”按钮会重置驱动。
 
-本包未代替你安装驱动、修改 DPI 或应用加速设置。由于尚未知晓鼠标 DPI 与屏幕配置，没有预先写入个人加速方案。
+引导页只在你点击主按钮后安装随附的 Microsoft 运行库和官方驱动；不会修改 DPI，也不会预先写入个人加速方案。取消 UAC 或安装失败可以重试，软件不会把失败标记为成功。
 
-## 从源码编译中文界面
+## 构建离线单文件 EXE
 
-需要 Windows x64、Windows PowerShell 5.1 和 .NET SDK（包含 Roslyn 编译器）。优先使用本机 .NET Framework 4.7.2 引用程序集；缺少时使用系统 Framework 程序集。
+需要 Windows x64、Windows PowerShell 5.1、.NET SDK（包含 Roslyn 编译器）和 .NET Framework 4.7.2 引用程序集。首次构建会从固定 Microsoft URL 下载 VC++ 运行库到 `artifacts\prerequisites`，并校验大小、固定 SHA-256、版本与 Authenticode；也可用 `-VcRedistPath` 传入已通过同一组校验的本地文件。构建不会执行安装程序。
 
-先下载并解压官方 `RawAccel_v1.7.1.zip`。其官方 SHA-256：
+先准备官方 RawAccel v1.7.1。其官方 ZIP 的 SHA-256：
 
 ```text
 770fe3ae0919ca3c4d412f58c985eb27f5434decad809f7e8206de4e8852eec4
 ```
 
-在仓库根目录执行，参数填解压后的 `RawAccel` 文件夹路径：
+在仓库根目录执行：
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build-zh-CN.ps1 -OfficialDirectory C:\path\to\RawAccel
+$official = & .\scripts\get-official.ps1
+.\scripts\build.ps1 -OfficialDirectory $official
 ```
 
-默认输出到 `artifacts\RawAccel-zh-CN`，包含官方依赖和英文原版备份。该脚本不会安装驱动或修改系统鼠标设置。中文界面属于本项目自行编译的非官方程序，不应冒充官方签名版本。
+默认输出 `artifacts\LightMove-0.6.0\LightMove-0.6.0-preview-windows-x64.exe`，并生成同名 `.sha256` 与 `build-info.json`。`packaging\build-lightmove.ps1` 会把官方依赖、随附 VC++ 安装程序、三份完整 MIT 文本、Microsoft 通知和汇总许可一起放进单文件。`build-zh-CN.ps1` 仍可只编译中文界面用于开发；它不会安装驱动或修改系统鼠标设置。中文界面属于本项目自行编译的非官方程序，不应冒充官方签名版本。
 
 ## 验证范围
 
 已完成本机编译、八种曲线的界面渲染、中文名称与底层模式对应、配置序列化往返、设备及关于窗口检查。界面验证使用隔离的测试副本和默认配置，禁用驱动写入/重置，不要求安装驱动。
 
-本机已安装驱动并验证连接，真实红点跟随已由用户确认；界面完成本机高缩放文字与小窗口滚动验证。首次安装引导仅完成界面与安装文件校验逻辑检查，尚未在干净系统上完整验证。不同 DPI、屏幕和操作习惯仍需实际调节。上游内部版本号可能与 GitHub 发布标签不完全一致，关于窗口保留真实程序集版本号。
+0.6.0 最终验证：85 项安装专项；1,718 项编辑器 / 桌面检查，已包含前述 85 项，不重复相加；另通过 7 项真实输入窗口生命周期检查。安装协调测试覆盖缺失 / 旧 / 同或更新版本 / 坏值、成功 / 取消 / 失败 / 3010 / 1638 复核、VC 在前、驱动在后、重复点击防重入，以及“检测就绪时不触发安装器”。这些测试不运行 VC 或驱动安装器，不写 HKLM，不启动主程序。`--extract-only` 只解包并核对随附的 Microsoft 运行库、驱动、安装器和三份完整 MIT 文本；1280×860 高 DPI 模拟引导页检查无裁切，该图不是实机安装截图。
+
+本机已安装驱动并验证连接，真实红点跟随已由用户确认；界面完成本机高缩放文字与小窗口滚动验证。真实干净系统上的 VC / 驱动安装、UAC 取消、Microsoft 许可界面、安装后重启和驱动生效尚未验证；等待重启 / 取消等自动测试为替身结果。本次交付没有执行真实安装，也没有修改系统状态。不同 DPI、屏幕和操作习惯仍需实际调节。上游内部版本号可能与 GitHub 发布标签不完全一致，关于窗口保留真实程序集版本号。
 
 拖点编辑器包含模型、官方原库 LUT 数值一致性、末端稳定倍率、最大控制点数量、模拟拖动/增删点、预览不写入、应用/恢复回调、分轴保留、保存后重新打开控制点和默认禁用缩放的测试。完成编译后可运行：
 
@@ -122,11 +133,11 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build-zh-CN.ps1 -Offic
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\run-curve-editor-tests.ps1
 ```
 
-默认测试使用模拟的应用回调，不向实际驱动写入设置。测试中保留了供维护者显式调用的 `--live-no-change` 分支，用同一份已生效配置验证真实驱动写入与回读。
+默认测试使用模拟的应用回调，不向实际驱动写入设置。`--setup-only` 只运行安装协调与哈希拒绝检查；`--render-setup` 只渲染模拟引导页，不执行安装。测试中保留了供维护者显式调用的 `--live-no-change` 分支，用同一份已生效配置验证真实驱动写入与回读。
 
 ## 仓库、来源与许可
 
-本次仓库迁移保留 `v0.5.0-preview` 版本号和原已验证 EXE 的字节内容；没有重新编译二进制，软件功能与算法未改变。迁移完成后，历史仓库 [skystart233-code/rawaccel](https://github.com/skystart233-code/rawaccel) 保留为公开存档。
+0.6.0-preview 在 0.5.0 基础上增加离线单文件运行环境引导：VC++ 运行库随 EXE 提供，先于驱动安装，失败/取消可重试，不自动重启。旧的 `v0.5.0-preview` tag 和资产保持不动。此前的仓库迁移保留 0.5.0 版本号和原已验证 EXE 的字节内容；迁移完成后，历史仓库 [skystart233-code/rawaccel](https://github.com/skystart233-code/rawaccel) 保留为公开存档。
 
 轻移基于 [Raw Accel v1.7.1](https://github.com/RawAccelOfficial/rawaccel/releases/tag/v1.7.1)。Raw Accel 的驱动、封装库与算法来自上游；轻移的中文界面、曲线工作台、托盘与摇晃查找指针等桌面交互为社区扩展，不代表全部原创，也不是 Raw Accel 官方发行版。
 
@@ -135,7 +146,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\run-curve-editor
 - **Raw Accel v1.7.1** — MIT，Copyright (c) 2020 a1xd；完整文本见 [LICENSE](LICENSE)。
 - **ShakeToFindCursor** — MIT，Copyright (c) 2024 0CCh；完整文本见 [third-party/ShakeToFindCursor/LICENSE](third-party/ShakeToFindCursor/LICENSE)，来源与改动见 [NOTICE](third-party/ShakeToFindCursor/NOTICE.md)。
 - **Newtonsoft.Json 13.0.1** — MIT，Copyright (c) 2007 James Newton-King；完整文本见 [third-party/Newtonsoft.Json/LICENSE.md](third-party/Newtonsoft.Json/LICENSE.md)，来源见 [NOTICE](third-party/Newtonsoft.Json/NOTICE.md)。
+- **Microsoft Visual C++ 2015-2022 Redistributable (x64)** — Microsoft Software License Terms，**不是 MIT**；版本 14.44.35211.0，来源与固定 SHA-256 见 [third-party/Microsoft.VCRedist/NOTICE.md](third-party/Microsoft.VCRedist/NOTICE.md)。安装时保留 Microsoft 原版界面、许可与 UAC。
 
-汇总与分发要求见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。发布或再分发时必须随附以上三份完整许可。现有 0.5.0-preview EXE 内置 Raw Accel 与 ShakeToFindCursor 许可文本，但未内嵌 Newtonsoft.Json 13.0.1 的完整 MIT 文本；发布附件中的配套许可 ZIP 补齐该许可，不能表述为 EXE 内已包含。
+汇总与分发要求见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。0.6.0 单文件内置三份完整 MIT 文本（Raw Accel、ShakeToFindCursor、Newtonsoft.Json）以及 Microsoft 组件的非 MIT 通知。旧 0.5.0-preview EXE 未内嵌 Newtonsoft.Json 13.0.1 完整文本，该历史事实不适用于 0.6.0；不能把 Microsoft 组件标成 MIT。
 
 MIT License · Copyright (c) 2020 a1xd。详见 [LICENSE](LICENSE)。

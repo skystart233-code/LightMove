@@ -1,5 +1,13 @@
 # Local desktop checks
 
+Setup checks use injectable runners and registry readers. They cover missing / older / equal-or-newer / invalid VC runtime state, success / cancellation / failure / 3010 / 1638 re-check, VC-before-driver ordering, repeated-click rejection, driver probe states, and rejection of a wrong-size or wrong-hash runtime file. They never execute the VC or driver installer, never write HKLM, and never start the app. Run only the setup checks with:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\run-curve-editor-tests.ps1 -BuildDirectory C:\path\to\build -TestArguments --setup-only
+```
+
+`--render-setup` renders the white setup guide with simulated missing components to `lightmove-setup-preview.png`; it is a simulated layout image, not an installation result.
+
 User-preset checks cover persistence across reopening, point-copy isolation, same-name numbering, separate axes, preview-only loading and undo/redo, deleting/restoring, save failures and retaining corrupt files. Layout checks retain the first release's moderate plot proportions and keep a fixed footer while short windows scroll.
 
 The feel comparison checks cover exact full-profile resume, neutral native output in both axes, concurrent click rejection, pending preview and undo preservation, driver failure and retry, journal failure before activation, corrupted recovery, and saved LUT control points after a paused restart. They use offline callbacks by default.

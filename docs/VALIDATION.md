@@ -1,5 +1,17 @@
 # 轻移 LightMove 验证记录
 
+## 0.6.0-preview · 离线单文件交付验证（2026-11-05）
+
+以下为本机与离屏检查的实际结果。测试不运行 VC / 驱动安装器，不写 HKLM，不启动主程序，不修改真实鼠标配置 / 注册表 / 开机启动，也不访问用户配置或输入记录。
+
+- 安装专项 85 项通过：VC 缺失 / 旧 / 同或新 / 坏值、成功 / 取消 / 失败 / 3010 / 1638 复核、VC 在前、重复点击防重入、3010 不调用驱动、同一启动周期阻止启动、启动标识变化后清除；驱动 SCM 已安装 / 未运行状态；HRESULT 形式的 1602 / 1223 / 1638 分类；坏运行库哈希拒绝。
+- 最终编辑器 / 桌面检查共 1,718 项通过，**已包含上述 85 项安装专项**，不重复相加为 1,803。另通过 7 项真实输入窗口生命周期检查：使用 driver defaults 与 in-memory themes 隔离，不写 driver、不模拟物理鼠标；不覆盖主题 XML 序列化。
+- `--extract-only` 纯解包验证通过：内置文件、SHA-256 与许可齐全。`VC_redist.x64.exe` 为 26,335,768 bytes、SHA-256 `cc0ff0eb1dc3f5188ae6300faef32bf5beeba4bdd6e8e445a9184072096b713b`，Microsoft 签名有效；`rawaccel.sys` 为 57,032 bytes、SHA-256 `8a62c4deef2774b43a7363b352eda79897533a1080c9c26ffeff0559e43358d7`，签名有效；原官方 `installer.exe` 为 39,424 bytes、SHA-256 `b3b4948de9470a5727390ed016507b59d2c628463e42aaf1b75e906ee04f58a9`，**NotSigned**，以固定 hash 确认原件，不把它称为签名安装器。
+- 最终 EXE 为 26,334,720 bytes，SHA-256 `8624913058bd2cc3adb15c830195dec99dc88e08dffdfb8175bb4f3cac178fe7`，FileVersion 0.6.0.0，ProductVersion 0.6.0-preview；未重编译、未替换字节。
+- 模拟安装引导页以 1280×860 高 DPI 离屏渲染通过，实际检查无裁切。该图是模拟布局，不是干净系统安装截图。
+- 未验证：真实干净 Windows 实装、真实 UAC 取消与重试、厂商许可界面、真实 3010 重启后生效、1638 的另一版本场景。所有等待重启 / 取消等自动测试均为替身结果，不能写成实机验收。
+- 系统边界：Windows 10/11 x64，仍需 .NET Framework 4.7.2+；单文件包含 VC++ 运行库但不包含 .NET Framework，缺少 .NET 的精简系统不能仅靠本 EXE 离线运行。
+
 > **仓库迁移（2026-10-23）**：项目迁移至独立仓库 [skystart233-code/LightMove](https://github.com/skystart233-code/LightMove)，保留 `v0.5.0-preview` 版本号。本次没有重编译二进制，也没有重跑完整验证；以下 0.5.0-preview 记录对应原验证二进制（SHA-256 `c2001defe69b767620206e78e808bd5c41151704ae793cc8217f442af3928e06`），该文件字节未改变。
 
 ## 0.5.0-preview · 2026-10-22

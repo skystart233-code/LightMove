@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Globalization;
 using System.Windows.Forms;
 
@@ -89,7 +89,8 @@ namespace grapher
                         }
                     }
                 }
-                catch (Exception ex) when (ex is InteropException || ex is System.IO.FileNotFoundException || ex is DllNotFoundException)
+                catch (Exception ex) when (ex is InteropException || ex is System.IO.FileNotFoundException || ex is DllNotFoundException
+                    || ex is BadImageFormatException || ex is System.IO.FileLoadException)
                 {
                     using (var setup = new CurveEditing.FirstRunForm(ex.Message))
                     {

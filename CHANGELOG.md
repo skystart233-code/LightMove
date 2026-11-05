@@ -1,5 +1,23 @@
 # 更新记录
 
+## 0.6.0-preview · 离线单文件运行环境引导（2026-11-05）
+
+- 发行版改为一个离线单文件 EXE：轻移程序、官方 Raw Accel v1.7.1 驱动与安装器、Microsoft Visual C++ 2015-2022 Redistributable (x64) 14.44.35211.0 全部内置，运行时不再联网下载运行库或驱动。
+- 纯托管启动器先解包并核对内置 VC++ 安装程序，再检查 HKLM `14.0 VC Runtimes x64` 的 64/32 视图、`Installed` 与版本；同版本或更新版本跳过，旧版本进入安装，缺失或坏值保守处理。运行环境处理完成前不加载 mixed-mode wrapper。
+- 新用户看到一屏白色引导：「运行环境」「鼠标驱动」两个状态，一个主按钮「安装并打开」或「打开轻移」。顺序固定为 Microsoft VC++ 在前、官方驱动在后；驱动安装后提示保存工作并重启，软件不自动重启，只有用户确认后才执行重启。
+- Microsoft 安装保留原版 GUI、许可与 UAC；固定参数 `/install /norestart`，不使用 quiet 模式。取消 UAC / 1602 / 1223 可重试；0 只有在复核就绪后才算成功；3010 进入重启提示；1638 只有复核同/更新版本满足条件才视为就绪。
+- 驱动继续使用官方签名安装器和官方 v1.7.1 驱动，保留原文件、签名与 SHA-256 校验。驱动助手增加防重入、较长安装等待、成功复核和 1602 / 1223 / 1638 处理；不再用 20 秒短超时终止系统安装器。驱动就绪改为同时检查注册表筛选器、官方文件哈希和 SCM 运行状态；已安装但尚未重启时显示「等待重启」，不会误判为可启动。
+- 运行库 3010 或新驱动安装完成后写入绑定当前 Windows 启动标识的轻量 `setup-pending-restart.json`（仅应用目录）；同一启动周期内重新打开继续阻止启动并提示重启，真正重启后清除，避免重复安装。3010 不再继续启动驱动 helper。
+- 启动器在持有读锁后再次核对 VC++ 安装程序哈希；驱动助手在锁内再次核对安装器与驱动哈希。临时目录清理只接受 `%TEMP%\LightMove-<32 hex>` 精确模式。
+- VC++ 退出码同时接受原始 Win32 码与 `HRESULT_FROM_WIN32` 形式（1602/1223/1638），保留原码用于诊断，1638 仍需注册表复核。
+- 提权前重新核对固定哈希，把 VC++ 安装程序复制到当前用户私有临时目录并在安装结束前保持读共享锁；只启动固定文件与固定参数，不从 JSON 或用户输入接受任意可执行文件。
+- 原 `FirstRunForm` 改为消费随附离线 VC++ 安装器，不再打开浏览器下载链接；安装文件缺失、取消或失败时不会标记成功。
+- `--extract-only <workspace>` 仍为纯解包并核对随附 VC++、驱动和许可；不安装、不启动主程序、不写系统状态或 LocalAppData。`--prepare-only` 保持原语义。
+- 0.6.0 单文件内嵌三份完整 MIT 文本（Raw Accel、ShakeToFindCursor、Newtonsoft.Json）及 Microsoft 组件的非 MIT 通知；Microsoft 组件不标 MIT。旧 `v0.5.0-preview` tag 与资产保持不动。
+- 新增可注入 runner / registry reader 的安装协调测试与 `--extract-only` 包验证；测试不运行 VC / 驱动安装器，不写 HKLM，不启动主程序。真实干净系统安装、UAC 取消、Microsoft 许可界面与重启后驱动生效未在本次执行。
+- 发布准备完成：最终 EXE 为 26,334,720 bytes，SHA-256 `8624913058bd2cc3adb15c830195dec99dc88e08dffdfb8175bb4f3cac178fe7`；85 项安装专项、1,718 项编辑器 / 桌面检查（含前述 85 项，不重复相加）及 7 项真实输入窗口生命周期检查通过，`--extract-only` 与 1280×860 模拟引导页检查通过。真实干净系统实装、真实 UAC 取消 / 重试、厂商许可界面、真实 3010 重启与 1638 另一版本场景未执行，等待重启 / 取消等自动测试为替身结果。
+- 本版以 prerelease 发布，不标为稳定版或 latest stable；主下载为约 26.3 MB 的单文件 EXE，另附 `.sha256`、从 `v0.6.0-preview` tag 生成的源代码 ZIP 与 `SHA256SUMS.txt`。0.5 的曲线编辑、预设、对比开关、摇晃放大指针、托盘与启动设置保留，已有配置继续沿用。仍要求 Windows 10/11 x64 与 .NET Framework 4.7.2+，EXE 不包含 .NET Framework。
+
 > **仓库迁移（2026-10-23）**：项目迁移至独立仓库 [skystart233-code/LightMove](https://github.com/skystart233-code/LightMove)，保留 `v0.5.0-preview` 版本号与已验证 EXE 的字节内容。本次不重编译二进制、不改变功能；补齐 Newtonsoft.Json 13.0.1 的完整 MIT 许可与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)，并更新仓库链接、issue 模板与发布说明。迁移完成后，历史仓库 [skystart233-code/rawaccel](https://github.com/skystart233-code/rawaccel) 保留为公开存档。
 
 ## 0.5.0-preview · 2026-10-22

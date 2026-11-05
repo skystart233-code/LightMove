@@ -577,7 +577,7 @@ internal static class CurveEditorTests
             viewport.AutoScrollPosition = new Point(0, 10000); Application.DoEvents();
             Snapshot(form, "curve-editor-small-scrolled.png");
         }
-        using (var setup = new FirstRunForm("测试首次使用页面（未调用安装）"))
+        using (var setup = new FirstRunForm("测试首次使用页面（未调用安装）", SetupCoordinatorTests.CreateMissingSetupCoordinator()))
         {
             Show(setup); Snapshot(setup, "lightmove-first-run.png");
             CheckTextFits(setup);
@@ -744,6 +744,23 @@ internal static class CurveEditorTests
             System.Globalization.CultureInfo.DefaultThreadCurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
             Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
+            if (Array.IndexOf(args,"--setup-only")>=0)
+            {
+                int setupChecks=SetupCoordinatorTests.Run();
+                File.WriteAllText("curve-editor-test-result.txt","PASS: "+setupChecks+" setup checks. No VC/driver installer, HKLM write, app launch or reboot was performed.");
+                return 0;
+            }
+            if (Array.IndexOf(args,"--render-setup")>=0)
+            {
+                using(var form=new LightMoveSetupForm(SetupCoordinatorTests.CreateMissingSetupCoordinator(),
+                    "模拟界面：未执行任何安装，也未读取或修改真实系统状态。"))
+                {
+                    Show(form); Application.DoEvents(); Snapshot(form,"lightmove-setup-preview.png");
+                }
+                File.WriteAllText("lightmove-setup-preview.txt","SIMULATED UI ONLY: no installer was run and no system state was changed.");
+                File.WriteAllText("curve-editor-test-result.txt","PASS: setup guide rendered offline. No installation was executed.");
+                return 0;
+            }
             if (Array.IndexOf(args,"--live-comparison-roundtrip")>=0)
             {
                 var before=DriverConfig.GetActive(); string beforeJson=before.ToJSON();
@@ -881,7 +898,7 @@ internal static class CurveEditorTests
             File.WriteAllText("test-progress.txt",DateTime.UtcNow.ToString("O")+" start\n");
             Action<string,Action> run=(name,test)=>{test();File.AppendAllText("test-progress.txt",DateTime.UtcNow.ToString("O")+" "+name+"\n");};
             run("model",ModelTests);run("snap",SnapTests);run("editor",EditorTests);run("history",HistoryTests);
-            run("theme",LightThemeTests);run("chrome",WindowChromeTests);run("reference",AppliedPointTests);
+            run("setup",()=>checks+=SetupCoordinatorTests.Run());run("theme",LightThemeTests);run("chrome",WindowChromeTests);run("reference",AppliedPointTests);
             run("desktop",DesktopTests);run("cursor-locator",()=>checks+=CursorLocatorTests.Run());run("comparison",ComparisonTests);run("presets",UserPresetTests);
             File.WriteAllText("curve-editor-test-result.txt", "PASS: " + checks + " checks. Native LUT parity, capped tail, maximum points, drag/add/delete, fixed view, preview-only, apply/restore callbacks, per-axis preservation, control-point reload. No live driver writes.");
             return 0;

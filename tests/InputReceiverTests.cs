@@ -7,8 +7,9 @@ using System.Windows.Forms;
 using grapher;
 using grapher.Models.Mouse;
 
-// Compiled against isolated source copies with driver reads replaced by defaults
-// and activation/reset disabled by run-input-receiver-tests.ps1.
+// Compiled against isolated source copies with driver reads replaced by defaults,
+// theme defaults served in memory (no XML serialization), and activation/reset
+// disabled by run-input-receiver-tests.ps1.
 internal static class InputReceiverTests
 {
     [DllImport("user32.dll")]
@@ -54,7 +55,7 @@ internal static class InputReceiverTests
                 }
             }
             Check(!IsWindow(input), "Input window leaks after backend disposal");
-            File.WriteAllText("input-receiver-test-result.txt", "PASS: 7 receiver lifecycle checks. Backend/home HWND recreation, minimize/restore, close and disposal. Isolated driver defaults; no live writes or simulated physical input.");
+            File.WriteAllText("input-receiver-test-result.txt", "PASS: 7 receiver lifecycle checks. Backend/home HWND recreation, minimize/restore, close and disposal; isolated driver defaults and in-memory themes; no XML serialization coverage; no live writes or simulated physical input.");
             return 0;
         }
         catch (Exception ex) { File.WriteAllText("input-receiver-test-result.txt", "FAIL: " + ex); return 1; }

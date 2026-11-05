@@ -3,10 +3,10 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['grapher/**', 'tests/**', 'scripts/**', 'packaging/**', 'third-party/**', 'build-zh-CN.ps1', 'project.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', '.github/workflows/**']
+    paths: ['grapher/**', 'tests/**', 'scripts/**', 'packaging/**', 'third-party/**', 'build-zh-CN.ps1', 'project.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'docs/**', '.github/workflows/**']
   pull_request:
     branches: [main]
-    paths: ['grapher/**', 'tests/**', 'scripts/**', 'packaging/**', 'third-party/**', 'build-zh-CN.ps1', 'project.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', '.github/workflows/**']
+    paths: ['grapher/**', 'tests/**', 'scripts/**', 'packaging/**', 'third-party/**', 'build-zh-CN.ps1', 'project.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'docs/**', '.github/workflows/**']
 permissions:
   contents: read
 jobs:
@@ -17,15 +17,29 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
-      - name: Build and test with official dependencies
+      - name: Build and test offline single EXE
         shell: powershell
         run: |
           $official = & .\scripts\get-official.ps1
           & .\scripts\build.ps1 -OfficialDirectory $official
+      - name: Verify the single EXE is a pure extraction bundle
+        shell: powershell
+        run: |
+          $exe = Get-Item .\artifacts\LightMove-0.6.0\LightMove-0.6.0-preview-windows-x64.exe
+          $target = Join-Path $env:RUNNER_TEMP ('LightMove-extract-' + [guid]::NewGuid().ToString('N'))
+          $p = Start-Process -FilePath $exe.FullName -ArgumentList @('--extract-only', $target) -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw 'extract-only failed' }
+          foreach ($name in @('LightMove.exe','driver\rawaccel.sys','installer.exe','VC_redist.x64.exe','LICENSE','third-party\ShakeToFindCursor\LICENSE','third-party\Newtonsoft.Json\LICENSE.md','third-party\Microsoft.VCRedist\NOTICE.md')) {
+            if (!(Test-Path -LiteralPath (Join-Path $target $name))) { throw "missing bundle file: $name" }
+          }
+          $hash = (Get-FileHash -LiteralPath (Join-Path $target 'VC_redist.x64.exe') -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($hash -ne 'cc0ff0eb1dc3f5188ae6300faef32bf5beeba4bdd6e8e445a9184072096b713b') { throw 'bundled VC runtime hash mismatch' }
       - uses: actions/upload-artifact@v4
         with:
-          name: LightMove-windows-x64
+          name: LightMove-0.6.0-preview-windows-x64
           path: |
-            artifacts/LightMove/*.exe
-            artifacts/LightMove/*.sha256
-            artifacts/LightMove/app/*test-result.txt
+            artifacts/LightMove-0.6.0/*.exe
+            artifacts/LightMove-0.6.0/*.sha256
+            artifacts/LightMove-0.6.0/build-info.json
+            artifacts/LightMove-0.6.0/app/*test-result.txt
+            artifacts/LightMove-0.6.0/app/lightmove-setup-preview.png

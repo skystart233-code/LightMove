@@ -3,7 +3,7 @@
 <h1 align="center">轻移 LightMove</h1>
 <p align="center"><strong>少挪手腕，稳准到位。</strong></p>
 <p align="center">适用于 Windows 的鼠标手感调节工具</p>
-<p align="center">Windows 10 / 11 · x64 · 0.5.0 社区预览版</p>
+<p align="center">Windows 10 / 11 · x64 · 0.6.0 社区预览版 · 离线单文件</p>
 <p align="center">独立维护仓库 · 基于 <a href="https://github.com/RawAccelOfficial/rawaccel/releases/tag/v1.7.1">Raw Accel v1.7.1</a> · 非官方发行版</p>
 <p align="center"><a href="https://github.com/skystart233-code/LightMove/releases">下载</a> · <a href="README.zh-CN.md">使用指南</a> · <a href="CHANGELOG.md">更新记录</a> · <a href="https://github.com/skystart233-code/LightMove/issues">问题反馈</a></p>
 
@@ -25,14 +25,18 @@
 
 ## 快速开始
 
-1. 从 [Releases](https://github.com/skystart233-code/LightMove/releases) 下载 Windows x64 EXE，双击运行。
-2. 首次使用按引导安装官方驱动，保存工作后重启一次。驱动已就绪时可直接使用。
-3. 选择预设，移动鼠标观察实时红点，拖动蓝色控制点调整曲线。
-4. 点击 **应用曲线** 保存并生效。
+1. 从 [Releases](https://github.com/skystart233-code/LightMove/releases/tag/v0.6.0-preview) 下载约 26.3 MB 的 Windows x64 单文件 EXE，双击运行。轻移程序、官方驱动和 Microsoft VC++ x64 运行库都在同一个文件内，运行时不再联网下载。普通使用只需这个 EXE；同页的 `.sha256`、源代码 ZIP 与 `SHA256SUMS.txt` 供校验和源码查阅。
+2. 环境已就绪时直接进入轻移。缺少组件时，一屏引导会先安装随附的 Microsoft VC++ 运行库，再安装官方驱动；安装保留 Microsoft 界面、许可和管理员授权。取消后可以重试。
+3. 驱动安装后保存工作并重启一次。软件不会自动重启，只有你在引导页确认后才执行重启。
+4. 进入首页后选择预设，移动鼠标观察实时红点，拖动蓝色控制点调整曲线，点击 **应用曲线** 保存并生效。
 
 点一下实时手感卡片中的大开关，在原速与轻移之间对比；再点一次即可找回已应用的曲线。使用 **我的预设** 命名保存自己的方案，下次载入预览后再应用。
 
 调整过程只改变预览。驱动就绪后，修改曲线无需重启。
+
+![模拟的离线安装引导页，1280×860](doc/assets/lightmove-setup-offline.png)
+
+<sub>上图为模拟引导布局，说明「运行环境 → 鼠标驱动」的安装顺序；不是干净系统安装截图。</sub>
 
 ## 功能概览
 
@@ -98,10 +102,12 @@
 |---|---|
 | 操作系统 | Windows 10 / Windows 11 |
 | 架构 | x64 |
-| 运行环境 | .NET Framework 4.7.2+、Visual C++ x64 运行库 |
-| 首次安装 | 安装驱动需要管理员授权，并重启一次 |
+| 运行环境 | .NET Framework 4.7.2+；Visual C++ x64 运行库已随 0.6.0 EXE 提供 |
+| 首次安装 | 先安装随附 VC++ 运行库，再安装官方驱动；需要管理员授权，驱动生效前重启一次 |
 
-当前为社区预览版。界面程序尚无额外代码签名；随附驱动保留官方原文件与签名。兼容性与验证范围见 [验证记录](docs/VALIDATION.md)。
+当前为社区预览版。界面程序尚无额外代码签名；随附驱动保留官方原文件与签名。单文件已包含 VC++ 运行库，但 **不包含 .NET Framework**：缺少 .NET Framework 4.7.2 的精简系统不能仅靠本 EXE 离线运行。软件不会自动重启。
+
+本机与离屏验证包括 85 项安装专项、1,718 项编辑器 / 桌面检查（含前述 85 项，不重复相加）、7 项真实输入窗口生命周期检查，以及 `--extract-only` 文件 / 哈希 / 许可检查。真实干净系统实装、真实 UAC 取消 / 重试、厂商许可界面、真实 3010 重启后生效与 1638 另一版本场景尚未执行；等待重启 / 取消等自动测试为替身结果。完整边界见 [验证记录](docs/VALIDATION.md)。
 
 ## 文档与支持
 
@@ -120,7 +126,7 @@
 
 摇晃查找指针适配自 MIT 项目 [0cch/ShakeToFindCursor](https://github.com/0cch/ShakeToFindCursor)。感谢 0CCh；[来源、改动与许可](third-party/ShakeToFindCursor/NOTICE.md)随软件附带。
 
-第三方组件与完整许可汇总见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)：Raw Accel v1.7.1、ShakeToFindCursor 与 Newtonsoft.Json 13.0.1，均为 MIT 许可。发布或再分发时必须随附三份完整许可。现有 0.5.0-preview EXE 内置 Raw Accel 与 ShakeToFindCursor 许可文本，但未内嵌 Newtonsoft.Json 13.0.1 的完整 MIT 文本；发布附件中的配套许可 ZIP 补齐该文件，不能表述为 EXE 内已包含。
+第三方组件与完整许可汇总见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)：Raw Accel v1.7.1、ShakeToFindCursor 与 Newtonsoft.Json 13.0.1，均为 MIT 许可；Microsoft Visual C++ 2015-2022 Redistributable (x64) 使用 Microsoft Software License Terms，**不是 MIT**。0.6.0 单文件内置三份完整 MIT 文本和 Microsoft 通知；发布或再分发时必须保留全部许可与通知。旧 0.5.0-preview EXE 的许可缺口是该历史资产的已知事实，不适用于 0.6.0。
 
 “线性手感”描述平顺、可控的操作体验。软件通过可自定义的速度曲线调整光标倍率，不改写硬件 DPI；也支持将曲线拉平，提供固定倍率。减少手腕反复移动是设计目标，实际舒适度因设备与使用习惯而异，尚无医疗功效验证。
 

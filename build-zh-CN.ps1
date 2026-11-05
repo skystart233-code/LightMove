@@ -1,4 +1,4 @@
-param(
+﻿param(
     [Parameter(Mandatory = $true)][string]$OfficialDirectory,
     [string]$OutputDirectory = (Join-Path $PSScriptRoot 'artifacts\RawAccel-zh-CN')
 )
@@ -52,7 +52,8 @@ $arguments = @('/nologo', '/nostdlib+', '/target:winexe', '/platform:x64',
 $arguments += '/win32manifest:"' + (Join-Path $PSScriptRoot 'grapher\app.manifest') + '"'
 foreach ($name in @('mscorlib','System','System.Core','System.Windows.Forms','System.Windows.Forms.DataVisualization',
     'System.Drawing','System.Xml','System.Xml.Linq','System.Data','System.Data.DataSetExtensions',
-    'Microsoft.CSharp','System.Deployment','System.Net.Http','System.Configuration')) {
+    'Microsoft.CSharp','System.Deployment','System.Net.Http','System.Configuration','System.Runtime.Serialization',
+    'System.Management','System.ServiceProcess')) {
     $arguments += '/reference:"' + (Join-Path $refs ($name + '.dll')) + '"'
 }
 foreach ($name in @('wrapper.dll', 'Newtonsoft.Json.dll')) {

@@ -9,7 +9,8 @@ $arguments = $references + @('/nologo', '/target:exe', '/platform:x64', '/langve
     ('/out:"' + (Join-Path $build 'CurveEditorTests.exe') + '"'),
     ('/reference:"' + (Join-Path $build 'rawaccel.exe') + '"'),
     ('"' + (Join-Path $PSScriptRoot 'CurveEditorTests.cs') + '"'),
-    ('"' + (Join-Path $PSScriptRoot 'CursorLocatorTests.cs') + '"'))
+    ('"' + (Join-Path $PSScriptRoot 'CursorLocatorTests.cs') + '"'),
+    ('"' + (Join-Path $PSScriptRoot 'SetupCoordinatorTests.cs') + '"'))
 $response = Join-Path $build 'test-compile.rsp'
 $arguments | Set-Content -LiteralPath $response -Encoding UTF8
 $sdk = @(& dotnet --list-sdks)[-1]

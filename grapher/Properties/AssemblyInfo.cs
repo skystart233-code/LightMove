@@ -1,4 +1,4 @@
-﻿using System.Reflection;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -34,3 +34,4 @@ using System.Runtime.InteropServices;
 // [assembly: AssemblyVersion("1.0.*")]
 [assembly: AssemblyVersion(VersionHelper.VersionString)]
 [assembly: AssemblyFileVersion(VersionHelper.VersionString)]
+[assembly: AssemblyInformationalVersion("0.6.0-preview")]

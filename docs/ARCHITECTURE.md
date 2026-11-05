@@ -6,7 +6,9 @@
 
 `DesktopSettingsService` 将启动与托盘偏好保存在 `%LocalAppData%\LightMove\preferences.json`。开机启动使用当前用户 `Software\Microsoft\Windows\CurrentVersion\Run` 的 `LightMove` 项；路径带引号并附加 `--background`。只在用户开启后注册；更新启动目标不会自行开启自启，亦不绕过 Windows 的启动应用禁用状态。保存偏好失败时恢复原运行项。
 
-单文件启动器解包到 `%LocalAppData%\Programs\LightMove\preview-<内容哈希>`。新版本会继承设置和曲线缓存；自启已开启时，新主程序将运行项更新至当前解包路径。入口显式设置工作目录，确保 Windows 登录启动时仍读取自己的配置。
+单文件启动器只使用托管代码，先把内置负载解包到 `%LocalAppData%\Programs\LightMove\preview-<内容哈希>`，核对随附 Microsoft VC++ 安装程序的固定 SHA-256、大小和版本，再读取 64/32 注册表视图判断运行环境，随后检查官方驱动。只有两项都就绪才启动 `LightMove.exe`，因此 mixed-mode wrapper 不会在缺少 VC++ 时被加载。引导页的 `SetupCoordinator` 固定先处理运行环境、再处理驱动；取消/失败可重试，3010/1638 按复核结果处理，驱动新装后只提示重启，不自动重启。新版本会继承设置和曲线缓存；自启已开启时，新主程序将运行项更新至当前解包路径。入口显式设置工作目录，确保 Windows 登录启动时仍读取自己的配置。
+
+安装桥只接受代码内固定的安装程序路径与参数。Microsoft 安装程序在启动前会复制到当前用户私有临时目录，并在读共享锁持有期间再次核对，安装结束前保持锁；驱动助手同样在锁内再次核对官方安装器与驱动哈希。等待重启状态写入应用目录的 `setup-pending-restart.json`，绑定当前 Windows 启动标识：同一启动周期内重新打开不会重复安装或启动主程序，启动标识变化后清除。`--extract-only` 只解包并核对，不进入安装桥；`--prepare-only` 只准备解包目录。
 
 默认关闭 / 最小化隐藏窗口，草稿保持在同一进程内；显式退出才释放托盘与后端资源。正在应用曲线时不允许退出。关闭、退出进程均不会自行关闭内核驱动的已生效曲线。
 
