@@ -1,7 +1,8 @@
 ﻿param(
     [Parameter(Mandatory=$true)][string]$AppBuildDirectory,
     [Parameter(Mandatory=$true)][string]$OutputFile,
-    [string]$VcRedistPath
+    [string]$VcRedistPath,
+    [switch]$RustPreview
 )
 $ErrorActionPreference='Stop'
 . (Join-Path (Split-Path $PSScriptRoot -Parent) 'scripts\vc-redist-common.ps1')
@@ -9,6 +10,7 @@ $repo=Split-Path $PSScriptRoot -Parent
 $app=(Resolve-Path -LiteralPath $AppBuildDirectory).Path
 $output=[IO.Path]::GetFullPath($OutputFile)
 $metadata=Get-Content -LiteralPath (Join-Path $repo 'project.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+if (!$RustPreview) { $metadata.version=$metadata.legacyVersion }
 $manifest=Read-VcRedistManifest -Repo $repo
 Assert-VcRedistSource -Repo $repo -Manifest $manifest
 if (!$VcRedistPath) { $VcRedistPath=Join-Path $app $manifest.fileName }
@@ -27,6 +29,7 @@ Copy-Item -LiteralPath (Join-Path $app 'rawaccel.exe.config') -Destination (Join
 foreach($name in @('wrapper.dll','Newtonsoft.Json.dll','writer.exe','installer.exe','uninstaller.exe','LICENSE')) {
     Copy-Item -LiteralPath (Join-Path $app $name) -Destination (Join-Path $stage $name)
 }
+if ($RustPreview) { Copy-Item -LiteralPath (Join-Path $app 'lightmove_core.dll') -Destination (Join-Path $stage 'lightmove_core.dll') }
 Copy-Item -LiteralPath (Join-Path $app 'driver\rawaccel.sys') -Destination (Join-Path $stage 'driver\rawaccel.sys')
 Copy-Item -LiteralPath $VcRedistPath -Destination (Join-Path $stage $manifest.fileName)
 Copy-Item -LiteralPath (Join-Path $repo 'packaging\vc-redist.json') -Destination (Join-Path $stage 'vc-redist.json')
@@ -54,6 +57,7 @@ $sections=@(
     ("# Microsoft Visual C++ 2015-2022 Redistributable (x64) - Microsoft 许可，非 MIT`r`n`r`n"+$microsoftNotice)
 )
 ($sections -join "`r`n`r`n---`r`n`r`n") | Set-Content -LiteralPath (Join-Path $stage '开源组件许可.txt') -Encoding UTF8
+$installDir=if($RustPreview) { 'LightMove-Rust' } else { 'LightMove' }
 @"
 轻移 LightMove · $($metadata.version) 社区预览版
 独立维护仓库：https://github.com/skystart233-code/LightMove
@@ -67,7 +71,7 @@ Microsoft 组件来源：$($manifest.url)
 Microsoft 组件按其自身许可使用，不是 MIT；许可链接：$($manifest.licenseUrl)
 安装时保留 Microsoft 原版界面、许可与 Windows 管理员授权提示。
 
-首次运行会在当前用户的 LocalAppData\Programs\LightMove 解包所需文件。
+首次运行会在当前用户的 LocalAppData\Programs\$installDir 解包所需文件。
 如果缺少运行环境，引导页会先安装随附的 Microsoft VC++ 运行库，再引导安装官方鼠标驱动。
 软件不会自动重启；只有用户在引导页明确确认后才会重启。
 适用于 Windows 10/11 x64，需要 .NET Framework 4.7.2+。
@@ -85,6 +89,7 @@ $arguments=@('/nologo','/nostdlib+','/target:winexe','/platform:x64','/langversi
 foreach($name in @('mscorlib','System','System.Core','System.Windows.Forms','System.Drawing','System.IO.Compression','System.IO.Compression.FileSystem','System.Runtime.Serialization','System.Xml','System.Management','System.ServiceProcess')) {
     $arguments += '/reference:"'+(Join-Path $refs ($name+'.dll'))+'"'
 }
+if ($RustPreview) { $arguments += '/define:LIGHTMOVE_RUST' }
 $sourceFiles=@(
     (Join-Path $PSScriptRoot 'LightMoveLauncher.cs'),
     (Join-Path $repo 'grapher\CurveEditing\LightTheme.cs'),

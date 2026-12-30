@@ -3,10 +3,10 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['grapher/**', 'tests/**', 'scripts/**', 'packaging/**', 'third-party/**', 'build-zh-CN.ps1', 'project.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'docs/**', '.github/workflows/**']
+    paths: ['rust/**', 'ReadMe.md', 'README.zh-CN.md', 'grapher/**', 'tests/**', 'scripts/**', 'packaging/**', 'third-party/**', 'build-zh-CN.ps1', 'project.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'docs/**', '.github/workflows/**']
   pull_request:
     branches: [main]
-    paths: ['grapher/**', 'tests/**', 'scripts/**', 'packaging/**', 'third-party/**', 'build-zh-CN.ps1', 'project.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'docs/**', '.github/workflows/**']
+    paths: ['rust/**', 'ReadMe.md', 'README.zh-CN.md', 'grapher/**', 'tests/**', 'scripts/**', 'packaging/**', 'third-party/**', 'build-zh-CN.ps1', 'project.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'docs/**', '.github/workflows/**']
 permissions:
   contents: read
 jobs:
@@ -22,10 +22,16 @@ jobs:
         run: |
           $official = & .\scripts\get-official.ps1
           & .\scripts\build.ps1 -OfficialDirectory $official
+      - name: Build Rust preview and check the extracted application
+        shell: powershell
+        run: |
+          node rust/build.mjs
+          if ($LASTEXITCODE -ne 0) { throw "Rust preview build failed" }
+          node rust/check.mjs --timeout
       - name: Verify the single EXE is a pure extraction bundle
         shell: powershell
         run: |
-          $exe = Get-Item .\artifacts\LightMove-0.6.0\LightMove-0.6.0-preview-windows-x64.exe
+          $exe = Get-Item .\artifacts\LightMove-0.7.0-preview\LightMove-0.7.0-preview-windows-x64.exe
           $target = Join-Path $env:RUNNER_TEMP ('LightMove-extract-' + [guid]::NewGuid().ToString('N'))
           $p = Start-Process -FilePath $exe.FullName -ArgumentList @('--extract-only', $target) -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw 'extract-only failed' }
@@ -36,10 +42,8 @@ jobs:
           if ($hash -ne 'cc0ff0eb1dc3f5188ae6300faef32bf5beeba4bdd6e8e445a9184072096b713b') { throw 'bundled VC runtime hash mismatch' }
       - uses: actions/upload-artifact@v4
         with:
-          name: LightMove-0.6.0-preview-windows-x64
+          name: LightMove-0.7.0-preview-windows-x64
           path: |
-            artifacts/LightMove-0.6.0/*.exe
-            artifacts/LightMove-0.6.0/*.sha256
-            artifacts/LightMove-0.6.0/build-info.json
+            artifacts/LightMove-0.7.0-preview/*.exe
+            artifacts/LightMove-0.7.0-preview/*.sha256
             artifacts/LightMove-0.6.0/app/*test-result.txt
-            artifacts/LightMove-0.6.0/app/lightmove-setup-preview.png

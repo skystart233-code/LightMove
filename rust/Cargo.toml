@@ -1,0 +1,15 @@
+[package]
+name = "lightmove"
+version = "0.7.0-preview"
+edition = "2021"
+license = "MIT"
+description = "LightMove mouse feel calibration and curve core"
+
+[lib]
+name = "lightmove_core"
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"

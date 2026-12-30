@@ -15,9 +15,15 @@ using grapher.Setup;
 
 [assembly: AssemblyTitle("轻移 LightMove")]
 [assembly: AssemblyDescription("轻移离线单文件启动器，内含官方驱动与 Microsoft VC++ 运行库")]
+#if LIGHTMOVE_RUST
+[assembly: AssemblyVersion("0.7.0.0")]
+[assembly: AssemblyFileVersion("0.7.0.0")]
+[assembly: AssemblyInformationalVersion("0.7.0-preview")]
+#else
 [assembly: AssemblyVersion("0.6.0.0")]
 [assembly: AssemblyFileVersion("0.6.0.0")]
 [assembly: AssemblyInformationalVersion("0.6.0-preview")]
+#endif
 
 internal static class LightMoveLauncher
 {
@@ -68,6 +74,9 @@ internal static class LightMoveLauncher
         string[] required =
         {
             "LightMove.exe",
+#if LIGHTMOVE_RUST
+            "lightmove_core.dll",
+#endif
             Path.Combine("driver", "rawaccel.sys"),
             "installer.exe",
             "uninstaller.exe",
@@ -88,6 +97,10 @@ internal static class LightMoveLauncher
     {
         string hash = PayloadHash();
         string parent = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "LightMove");
+#if LIGHTMOVE_RUST
+        string legacyParent = parent;
+        parent += "-Rust";
+#endif
         string destination = Path.Combine(parent, "preview-" + hash.Substring(0, 12));
         using (var mutex = new Mutex(false, "Local\\LightMoveUnpack"))
         {
@@ -107,11 +120,18 @@ internal static class LightMoveLauncher
                             .OrderByDescending(Directory.GetLastWriteTimeUtc)
                             .FirstOrDefault();
 
+#if LIGHTMOVE_RUST
+                    if (previous == null && Directory.Exists(legacyParent))
+                        previous = Directory.GetDirectories(legacyParent)
+                            .Where(d => File.Exists(Path.Combine(d, ".package-ready")))
+                            .OrderByDescending(Directory.GetLastWriteTimeUtc)
+                            .FirstOrDefault();
+#endif
                     Extract(destination);
 
                     if (previous != null)
                     {
-                        foreach (var name in new[] { "settings.json", ".config", ".curve-editor.json", ".curve-editor.json.comparison", ".curve-editor.json.presets", "setup-pending-restart.json" })
+                        foreach (var name in new[] { "settings.json", ".config", ".curve-editor.json", ".curve-editor.json.comparison", ".curve-editor.json.presets", ".curve-editor.json.home", "setup-pending-restart.json" })
                         {
                             string source = Path.Combine(previous, name);
                             if (File.Exists(source)) File.Copy(source, Path.Combine(destination, name), true);

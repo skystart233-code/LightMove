@@ -196,6 +196,57 @@ namespace grapher.Models.Serialized
             }
         }
 
+#if LIGHTMOVE_RUST
+        /// <summary>Applies a session-only curve while leaving the saved configuration intact.</summary>
+        public async Task ApplyTemporaryGraphicalProfileAsync(Profile profile)
+        {
+            var previous = DriverConfig.GetActive();
+            var candidate = DriverConfig.Convert(previous.ToJSON()).Item1;
+            candidate.SetProfileAt(0, profile);
+
+            var errors = candidate.Errors();
+            if (errors != null) throw new ApplicationException(errors);
+            var expected = candidate.ToJObject();
+            var previousState = previous.ToJObject();
+            if (Newtonsoft.Json.Linq.JToken.DeepEquals(expected, previousState)) return;
+
+            bool submitted = false;
+            try
+            {
+                await Task.Run(() => candidate.Activate());
+                submitted = true;
+                await Task.Delay(1150);
+                var active = DriverConfig.GetActive();
+                if (!Newtonsoft.Json.Linq.JToken.DeepEquals(expected, active.ToJObject()))
+                    throw new ApplicationException("驱动未确认试用曲线。");
+                ActiveConfig = active;
+                SetActiveHandles();
+            }
+            catch (Exception error)
+            {
+                if (submitted)
+                {
+                    try
+                    {
+                        await Task.Run(() => previous.Activate());
+                        await Task.Delay(1150);
+                        var restored = DriverConfig.GetActive();
+                        if (!Newtonsoft.Json.Linq.JToken.DeepEquals(previousState, restored.ToJObject()))
+                            throw new ApplicationException("驱动未确认恢复。");
+                        ActiveConfig = restored;
+                        SetActiveHandles();
+                    }
+                    catch (Exception restoreError)
+                    {
+                        throw new ApplicationException("临时切换失败，未能确认恢复。请使用「恢复初始手感」。",
+                            new AggregateException(error, restoreError));
+                    }
+                }
+                throw;
+            }
+        }
+#endif
+
         public void ResetDriver()
         {
             ActiveConfig = DriverConfig.GetDefault();

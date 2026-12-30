@@ -34,4 +34,8 @@ using System.Runtime.InteropServices;
 // [assembly: AssemblyVersion("1.0.*")]
 [assembly: AssemblyVersion(VersionHelper.VersionString)]
 [assembly: AssemblyFileVersion(VersionHelper.VersionString)]
+#if LIGHTMOVE_RUST
+[assembly: AssemblyInformationalVersion("0.7.0-preview")]
+#else
 [assembly: AssemblyInformationalVersion("0.6.0-preview")]
+#endif

@@ -840,6 +840,15 @@ namespace grapher.Models.Mouse
                 MouseData.Set(rawInput.Data.Mouse.LastX, rawInput.Data.Mouse.LastY);
                 AccelCharts.MakeDots(x, y, time);
                 MotionSampleCount++;
+#if LIGHTMOVE_RUST
+                if (CurveEditing.RustCore.HasMotionSubscribers)
+                {
+                    double speed = AccelCharts.CombinedLiveSpeed;
+                    double dx = rawInput.Data.Mouse.LastX;
+                    double dy = rawInput.Data.Mouse.LastY;
+                    CurveEditing.RustCore.ReportMotion(speed, Math.Sqrt(dx * dx + dy * dy));
+                }
+#endif
             }
 
         }

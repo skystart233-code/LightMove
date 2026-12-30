@@ -20,7 +20,11 @@
 | `driver/`、`wrapper/`、`installer/` 等 | 上游原有源码，保留相对路径 |
 | `project.json` | 桌面版本、口号、平台与上游依赖版本 |
 
-## 构建
+## 0.7 构建
+
+需要 Windows x64、Node.js、Rust MSVC、Visual Studio C++ 工具及 .NET 构建环境。先用下面两条 PowerShell 命令准备上游依赖和兼容构建，再执行 `node rust/build.mjs` 和 `node rust/check.mjs --timeout`。发布文件在 `artifacts/LightMove-0.7.0-preview/`。详见 [Rust 说明](../rust/README.md)。
+
+### 兼容构建与依赖准备
 
 ```powershell
 $official = & .\scripts\get-official.ps1
@@ -29,13 +33,13 @@ $official = & .\scripts\get-official.ps1
 
 也可将已解压的官方目录直接传入。默认生成 `artifacts/LightMove-0.6.0/LightMove-0.6.0-preview-windows-x64.exe`、`.sha256` 与 `build-info.json`。首次构建会从 `packaging/vc-redist.json` 的固定 Microsoft URL 获取 VC++ 运行库到 `artifacts/prerequisites`，并校验大小、SHA-256、版本和 Authenticode；也可传 `-VcRedistPath` 使用已通过同一组校验的本地文件。构建只读取/嵌入原始安装程序，不执行它。
 
-`scripts/vc-redist-common.ps1` 负责固定清单校验；`grapher/Setup/VcRedistInfo.cs` 必须与清单一致，否则构建失败。底层驱动版本与官方封装兼容检测保持上游 v1.7.1；桌面包版本独立记录在 `project.json`，当前为 `0.6.0-preview`。
+`scripts/vc-redist-common.ps1` 负责固定清单校验；`grapher/Setup/VcRedistInfo.cs` 必须与清单一致，否则构建失败。底层驱动版本与官方封装兼容检测保持上游 v1.7.1；桌面包版本独立记录在 `project.json`，发行版使用 `version`，兼容构建使用 `legacyVersion`。
 
 新增或升级第三方组件时，必须更新 `THIRD_PARTY_NOTICES.md`、`third-party/` 下的来源与完整许可，并确认 `packaging/build-lightmove.ps1` 会把全部许可带入发行包。发行包缺少任一许可时不得发布。
 
 ## 安装引导
 
-启动器本身只引用 .NET Framework / WinForms，不加载 mixed-mode wrapper。它先把内置负载解包到 `%LocalAppData%\Programs\LightMove\preview-<hash>`，核对随附 VC++ 安装程序，然后：
+启动器本身只引用 .NET Framework / WinForms，不加载 mixed-mode wrapper。它先把内置负载解包到 `%LocalAppData%\Programs\LightMove-Rust\preview-<hash>`，核对随附 VC++ 安装程序，然后：
 
 1. 通过 `VcRuntimeProbe` 读取 64/32 注册表视图；同版本或更新版本就绪，旧版本进入安装，缺失/坏值保守处理。
 2. 需要时由 `SystemSetupRunner` 把固定哈希的 Microsoft 安装程序复制到当前用户私有临时目录，重新核对后以 `/install /norestart` 启动；安装结束前保持读共享锁，保留 Microsoft GUI、许可与 UAC。

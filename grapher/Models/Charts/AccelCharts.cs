@@ -66,6 +66,23 @@ namespace grapher
         private EstimatedPoints LiveY { get; }
         private DateTime LastMotionUtc { get; set; }
 
+#if LIGHTMOVE_RUST
+        internal double CombinedLiveSpeed
+        {
+            get
+            {
+                if (!ChartState.TwoDotsPerGraph)
+                {
+                    LiveCombined.Sensitivity.Get(out var speed, out _);
+                    return speed[0];
+                }
+                LiveX.Sensitivity.Get(out var x, out _);
+                LiveY.Sensitivity.Get(out var y, out _);
+                return Math.Sqrt(x[0] * x[0] + y[0] * y[0]);
+            }
+        }
+#endif
+
         public LiveMouseSample GetLiveSample()
         {
             if (LastMotionUtc == default(DateTime)) return null;

@@ -343,6 +343,14 @@ namespace grapher
                 AccelGUI.RefreshUser(); AccelGUI.RefreshActive(); ResetChartViews();
             }, Path.Combine(Application.StartupPath, ".curve-editor.json"),
             () => AccelGUI.AccelCharts.GetLiveSample());
+#if LIGHTMOVE_RUST
+            editor.ApplyTemporary = async profile =>
+            {
+                await AccelGUI.Settings.ApplyTemporaryGraphicalProfileAsync(profile);
+                AccelGUI.RefreshActive();
+                ResetChartViews();
+            };
+#endif
             return editor;
         }
 

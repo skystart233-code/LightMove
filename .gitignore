@@ -375,3 +375,6 @@ signed/**
 !signed/*/driver/
 !signed/*/driver/rawaccel.sys
 signed/RawAccel/
+
+# Local LightMove state
+.curve-editor.json*

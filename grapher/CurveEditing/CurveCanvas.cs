@@ -280,7 +280,11 @@ namespace grapher.CurveEditing
                     g.DrawString(item.Text, tickFont, labels, legendX + 29, legendY - 8);
                     legendX += g.MeasureString(item.Text, tickFont).Width + 49;
                 }
+#if LIGHTMOVE_RUST
+                g.DrawString("灰色菱形是当前设置。拖动蓝点预览，点击「试用曲线」后可保留或还原。",
+#else
                 g.DrawString("灰线与灰色菱形是当前设置，仅供对照。拖动蓝点只预览，点击「应用曲线」才生效。",
+#endif
                     tickFont, labels, LightTheme.CardInset, r.Bottom + 88);
             }
             if (Model == null) return;

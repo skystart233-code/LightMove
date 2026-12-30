@@ -123,9 +123,24 @@ namespace grapher.Desktop
             var controls=home.Controls.Find("CloseWindow",true);
             if(controls.Length>0) controls[0].Text=settings.Current.CloseToTray ? "收起窗口" : "关闭窗口";
         }
+#if LIGHTMOVE_RUST
+        private bool requestingExit;
+
+        public async void RequestExit()
+        {
+            if(requestingExit) return;
+            if(!home.Enabled) { Restore(); return; }
+            requestingExit=true;
+            try
+            {
+                if(!await home.EndAppRuleForExit()) { Restore(); return; }
+            }
+            finally { requestingExit=false; }
+#else
         public void RequestExit()
         {
             if(!home.Enabled) { Restore(); return; }
+#endif
             exiting=true; home.Close();
             if(!home.IsDisposed) exiting=false;
         }

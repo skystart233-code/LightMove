@@ -17,7 +17,7 @@ namespace grapher.CurveEditing
         public List<CurvePoint> Y { get; set; }
     }
 
-    public sealed class CurveEditorForm : StudioForm
+    public sealed partial class CurveEditorForm : StudioForm
     {
         private Profile source;
         private readonly Profile originalProfile;
@@ -130,7 +130,7 @@ namespace grapher.CurveEditing
             layout.Controls.Add(heading, 0, 0);
 
             var guide = new Panel { Name = "UsageGuide", Dock = DockStyle.Fill, Visible = false, Margin = new Padding(0,0,0,8) };
-            guide.Controls.Add(new Label { Dock = DockStyle.Fill, Text = "大开关：立即切换轻移与原速 1×，用相同手部动作慢移、横扫，对比距离。系统鼠标设置不变。\n灰虚线与菱形：当前生效，只读。蓝线与圆点：待应用，可拖动。红点：实时手感。\nShift 对齐，Alt 自由拖动，Ctrl+Z 撤回。「应用曲线」保存预览并开启轻移。", ForeColor = LightTheme.Secondary, Margin = Padding.Empty });
+            guide.Controls.Add(new Label { Dock = DockStyle.Fill, Text = "大开关：立即切换轻移与原速 1×，用相同手部动作慢移、横扫，对比距离。系统鼠标设置不变。\n灰虚线与菱形：当前生效，只读。蓝线与圆点：待应用，可拖动。红点：实时手感。\nShift 对齐，Alt 自由拖动，Ctrl+Z 撤回。确认保存后开启轻移。", ForeColor = LightTheme.Secondary, Margin = Padding.Empty });
             help.Click += (s,e) =>
             {
                 bool show = !guide.Visible; guide.Visible = show;
@@ -273,7 +273,17 @@ namespace grapher.CurveEditing
                 SelectAxis(); EndCurveEdit(); status.Text = "已清空未应用预览；可点撤回恢复。当前手感保持不变。";
             };
             undo.Click += (s, e) => UndoCurve(); redo.Click += (s, e) => RedoCurve();
+#if LIGHTMOVE_RUST
+            apply.Click += async (s, e) => await TryPreview();
+            apply.Text = "试用曲线";
+            var back = ButtonFor("返回首页", 106);
+            close.Width=88;restore.Width=116;reset.Width=105;apply.Width=128;
+            back.Name = "BackToHome"; back.Click += (s,e) => ShowEditor(false);
+            buttons.Controls.Add(back);
+            InitDashboard(viewport,footer);
+#else
             apply.Click += async (s, e) => await Apply(false);
+#endif
             restore.Click += async (s, e) => await Apply(true);
             close.Click += (s,e)=>Close();
             FormClosing += (s, e) => { if (applying) e.Cancel = true; };
@@ -312,6 +322,9 @@ namespace grapher.CurveEditing
             Shown+=(s,e)=>reserveCanvasSpace();
             ResumeLayout(true);
             reserveCanvasSpace();
+#if LIGHTMOVE_RUST
+            ShowEditor(false);
+#endif
         }
         public void SetShakeCursorState(bool enabled,string message=null)
         {
@@ -319,6 +332,9 @@ namespace grapher.CurveEditing
             shakeCursorDescription.Text=message ?? ShakeCursorHelp;
             shakeCursorDescription.ForeColor=message==null ? LightTheme.Secondary : LightTheme.Live;
             shakeCursorSwitch.Invalidate();
+#if LIGHTMOVE_RUST
+            RefreshHome();
+#endif
         }
         public UserCurvePreset CaptureUserPreset()
         {
@@ -334,7 +350,7 @@ namespace grapher.CurveEditing
             curves=new[]{x,y};historyReplay=true;
             sync.Checked=preset.Linked;axis.SelectedIndex=0;axis.Enabled=!sync.Checked;historyReplay=false;
             SelectAxis();RecomputePreview();EndCurveEdit();
-            status.Text="已载入「"+preset.Name+"」预览；点击应用后生效，可撤回。";
+            status.Text="已载入「"+preset.Name+"」预览；确认保留后生效，可撤回。";
         }
         private void OpenUserPresets()
         {
@@ -368,12 +384,16 @@ namespace grapher.CurveEditing
         private void SetPreset(double limit)
         {
             canvas.FinishEditing(); BeginCurveEdit();
+#if LIGHTMOVE_RUST
+            curves[axis.SelectedIndex] = RustCore.Preset(limit < 1.7 ? 0 : limit < 2 ? 1 : 2);
+#else
             double range = limit - 1;
             curves[axis.SelectedIndex] = new CurveModel(new[] {
                 new CurvePoint(0,1), new CurvePoint(3,1), new CurvePoint(10,1 + range * .25),
                 new CurvePoint(20,1 + range * .58), new CurvePoint(40,1 + range * .9), new CurvePoint(60,limit) });
+#endif
             changed[axis.SelectedIndex] = true; dirty = true; apply.Enabled = true;
-            SelectAxis(); status.Text = "已载入预览。先观察红点，点击「应用曲线」后才生效。";
+            SelectAxis(); status.Text = "已载入预览。先观察红点，点击底部按钮继续。";
             EndCurveEdit();
         }
         private EditSnapshot CaptureEdit() => new EditSnapshot {
@@ -435,7 +455,7 @@ namespace grapher.CurveEditing
             if (undoHistory.Count == 0) return;
             var previous = undoHistory[undoHistory.Count - 1]; undoHistory.RemoveAt(undoHistory.Count - 1);
             PushHistory(redoHistory, CaptureEdit()); RestoreEdit(previous);
-            status.Text = "已撤回上一步。当前手感保持不变；点击应用后才改变。";
+            status.Text = "已撤回上一步。当前手感保持不变；确认保存后才改变。";
         }
         public void RedoCurve()
         {
@@ -448,6 +468,9 @@ namespace grapher.CurveEditing
         }
         protected override bool ProcessCmdKey(ref Message message, Keys keyData)
         {
+#if LIGHTMOVE_RUST
+            if (homeView != null && homeView.Visible && (keyData == Keys.Escape || keyData == (Keys.Control | Keys.Z) || keyData == (Keys.Control | Keys.Y))) return true;
+#endif
             if (keyData == (Keys.Control | Keys.Z)) { UndoCurve(); return true; }
             if (keyData == (Keys.Control | Keys.Y) || keyData == (Keys.Control | Keys.Shift | Keys.Z)) { RedoCurve(); return true; }
             return base.ProcessCmdKey(ref message, keyData);
@@ -471,7 +494,11 @@ namespace grapher.CurveEditing
             previewNumbers.ForeColor = dirty ? LightTheme.Preview : LightTheme.Secondary;
             editState.Text = comparison.Paused ? (dirty ? "● 原速对比中 · 调整仍为预览" : "● 原速 1× · 调好的曲线已保留") : dirty ? "● 预览中 · 尚未应用" : "● 当前手感已生效";
             editState.ForeColor = comparison.Paused ? LightTheme.Secondary : dirty ? LightTheme.Preview : LightTheme.Success;
+#if LIGHTMOVE_RUST
+            RefreshHome();
+#else
             feelSwitch.Checked = !comparison.Paused;
+#endif
         }
         public void ReloadAppliedProfile(Profile profile)
         {
@@ -493,6 +520,9 @@ namespace grapher.CurveEditing
         protected override void Dispose(bool disposing)
         {
             if (disposing) liveTimer?.Dispose();
+#if LIGHTMOVE_RUST
+            if (disposing) DisposeDashboard();
+#endif
             base.Dispose(disposing);
         }
         private NumericUpDown Number(decimal min, decimal max, int decimals, int width) => new NumericUpDown
@@ -522,11 +552,18 @@ namespace grapher.CurveEditing
         private void UpdateAppliedReference()
         {
             var active = comparison.Paused ? FeelComparison.Neutral(source) : source;
+#if LIGHTMOVE_RUST
+            SetActualCurve(active);
+#endif
             canvas.SetAppliedReference(CurveProfile.Sampler(axis.SelectedIndex == 0 ? active.argsX : active.argsY), initial[axis.SelectedIndex].Points);
         }
         public async Task ToggleComparisonAsync()
         {
             if (applying) return;
+#if LIGHTMOVE_RUST
+            if(appMode>=0||uncertain) return;
+            if(!comparison.Paused && neutralCurve) { await QuickTrial(1); return; }
+#endif
             canvas.FinishEditing(); applying = true; Enabled = false;
             feelSwitch.Busy = true; feelSwitch.Error = null; feelSwitch.Invalidate();
             status.Text = "正在切换并确认驱动…";
@@ -540,11 +577,19 @@ namespace grapher.CurveEditing
             {
                 feelSwitch.Error = ex.Message;
                 status.Text = "切换未完成：" + ex.Message;
+#if LIGHTMOVE_RUST
+                Notify(status.Text);
+#endif
             }
             finally
             {
                 applying = false; Enabled = true; feelSwitch.Busy = false;
-                feelSwitch.Checked = !comparison.Paused; feelSwitch.Invalidate(); UpdateHistoryButtons();
+#if LIGHTMOVE_RUST
+                RefreshHome();
+#else
+                feelSwitch.Checked = !comparison.Paused;
+#endif
+                feelSwitch.Invalidate(); UpdateHistoryButtons();
             }
         }
         private void Fit()
@@ -584,6 +629,9 @@ namespace grapher.CurveEditing
         private async Task Apply(bool restoreOriginal)
         {
             if (applying || (!dirty && !restoreOriginal)) return;
+#if LIGHTMOVE_RUST
+            if (uncertain || appMode>=0 || !SaveHome()) { Notify("请先在首页检查初始手感和配置文件。"); return; }
+#endif
             canvas.FinishEditing();
             var beforeApply = CaptureEdit();
             applying = true; Enabled = false; UseWaitCursor = true;

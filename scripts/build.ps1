@@ -11,6 +11,7 @@ if (!$OutputRoot) { $OutputRoot=Join-Path $repo 'artifacts\LightMove-0.6.0' }
 $OutputRoot=[IO.Path]::GetFullPath($OutputRoot)
 $build=Join-Path $OutputRoot 'app'
 $metadata=Get-Content -LiteralPath (Join-Path $repo 'project.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$metadata.version=$metadata.legacyVersion
 $manifest=Read-VcRedistManifest -Repo $repo
 Assert-VcRedistSource -Repo $repo -Manifest $manifest
 if ($VcRedistPath) {

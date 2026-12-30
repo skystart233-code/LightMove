@@ -11,6 +11,8 @@ namespace grapher.CurveEditing
     public sealed class FeelSwitch : CheckBox
     {
         private bool hovered, pressed;
+        public bool HasUnverifiedState { get; set; }
+        public bool Neutral { get; set; }
         public bool Busy { get; set; }
         public string Error { get; set; }
         public FeelSwitch()
@@ -49,8 +51,8 @@ namespace grapher.CurveEditing
                 else { g.DrawLine(pen, knobX + 12, track.Y + 13, knobX + 12, track.Y + 25); g.DrawLine(pen, knobX + 18, track.Y + 13, knobX + 18, track.Y + 25); }
             }
             g.ResetTransform();
-            string title = Busy ? "正在切换…" : Error != null ? "切换未完成 · 点此重试" : Checked ? "轻移已开启" : "原速对比中";
-            string detail = Busy ? "正在确认鼠标手感" : Checked ? "点一下，感受开启前后" : "点一下，找回轻移手感";
+            string title = HasUnverifiedState ? "手感待确认" : Busy ? "正在切换…" : Error != null ? "切换未完成 · 点此重试" : Neutral ? "原速 · 未加速" : Checked ? "轻移已开启" : "原速对比中";
+            string detail = HasUnverifiedState ? "请恢复初始手感" : Busy ? "正在确认鼠标手感" : Neutral ? "点一下，试用均衡手感" : Checked ? "点一下，感受开启前后" : "点一下，找回轻移手感";
             float textTop = (h - 60) / 2;
             using (var titleFont = new Font(Font.FontFamily, 12, FontStyle.Bold))
                 TextRenderer.DrawText(g, title, titleFont, new Rectangle((int)(16*scale), (int)(textTop*scale), (int)((w-118)*scale), (int)(28*scale)), !enabled ? LightTheme.Secondary : Error != null ? LightTheme.Live : LightTheme.Ink, TextFormatFlags.SingleLine | TextFormatFlags.VerticalCenter);

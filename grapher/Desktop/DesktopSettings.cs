@@ -15,13 +15,14 @@ namespace grapher.Desktop
     public sealed class WindowsStartupRegistration : IStartupRegistration
     {
         private const string Key = @"Software\Microsoft\Windows\CurrentVersion\Run";
+        private const string ValueName = "LightMove";
         public string Command
         {
-            get { using(var key=Registry.CurrentUser.OpenSubKey(Key)) return key?.GetValue("LightMove") as string; }
+            get { using(var key=Registry.CurrentUser.OpenSubKey(Key)) return key?.GetValue(ValueName) as string; }
             set
             {
                 using(var key=Registry.CurrentUser.CreateSubKey(Key))
-                    if(value==null) key.DeleteValue("LightMove",false); else key.SetValue("LightMove",value,RegistryValueKind.String);
+                    if(value==null) key.DeleteValue(ValueName,false); else key.SetValue(ValueName,value,RegistryValueKind.String);
             }
         }
     }
@@ -56,8 +57,9 @@ namespace grapher.Desktop
         public bool AutoStart => !string.IsNullOrWhiteSpace(startup.Command);
         public DesktopSettingsService(DesktopSettingsStore store,IStartupRegistration startup,string executable)
         { this.store=store; this.startup=startup; this.executable=executable; Current=store.Load(); }
+        private const string PreferencesFolder = "LightMove";
         public static DesktopSettingsService CreateDefault() => new DesktopSettingsService(
-            new DesktopSettingsStore(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"LightMove","preferences.json")),
+            new DesktopSettingsStore(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),PreferencesFolder,"preferences.json")),
             new WindowsStartupRegistration(),System.Windows.Forms.Application.ExecutablePath);
         public string StartupCommand => "\""+executable+"\" --background";
         public void RefreshStartupTarget()

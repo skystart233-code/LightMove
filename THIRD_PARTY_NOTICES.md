@@ -16,7 +16,7 @@
 - ShakeToFindCursor 的来源、改动与许可见 [NOTICE](third-party/ShakeToFindCursor/NOTICE.md)；Newtonsoft.Json 的版本、来源与使用方式见 [NOTICE](third-party/Newtonsoft.Json/NOTICE.md)；Microsoft 组件的版本、固定来源、SHA-256 与许可链接见 [NOTICE](third-party/Microsoft.VCRedist/NOTICE.md)。
 - Microsoft Visual C++ Redistributable 使用 Microsoft Software License Terms，**不是 MIT**。不得把该组件、其安装程序或其许可文本标成 MIT，也不得绕过 Microsoft 安装程序的许可与 UAC 界面。
 - 已发布的 0.5.0-preview EXE 内置 Raw Accel 与 ShakeToFindCursor 许可文本，但未内嵌 Newtonsoft.Json 13.0.1 的完整 MIT 文本。发布附件中的配套许可 ZIP 补齐该文件；不得表述为该历史 EXE 已包含 Newtonsoft.Json 完整许可。0.6.0 单文件已内嵌三份完整 MIT 文本。
-- 0.6.0 构建由 `packaging/build-lightmove.ps1` 放入三份完整 MIT 文本（根目录 `LICENSE`、`third-party/ShakeToFindCursor/LICENSE`、`third-party/Newtonsoft.Json/LICENSE.md`）、Microsoft 通知、随附 `VC_redist.x64.exe` 与 `vc-redist.json`，并在 `开源组件许可.txt` 中汇总。构建脚本只校验和嵌入原始 Microsoft 安装程序，不执行它。
+- 0.6.0 和 0.7.0 构建由 `packaging/build-lightmove.ps1` 放入三份完整 MIT 文本（根目录 `LICENSE`、`third-party/ShakeToFindCursor/LICENSE`、`third-party/Newtonsoft.Json/LICENSE.md`）、Microsoft 通知、随附 `VC_redist.x64.exe` 与 `vc-redist.json`，并在 `开源组件许可.txt` 中汇总。构建脚本只校验和嵌入原始 Microsoft 安装程序，不执行它。
 
 ## 来源与修改
 

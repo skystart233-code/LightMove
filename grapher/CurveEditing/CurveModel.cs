@@ -52,6 +52,7 @@ namespace grapher.CurveEditing
             if (Points.Count <= 2 || index <= 0 || index >= Points.Count - 1) return false;
             Points.RemoveAt(index); return true;
         }
+#if !LIGHTMOVE_RUST
         private double[] Tangents()
         {
             int n = Points.Count;
@@ -107,6 +108,11 @@ namespace grapher.CurveEditing
         {
             return Sample(Export(), x);
         }
+#else
+        public double Evaluate(double x) => RustCore.Evaluate(this, x);
+        public List<CurvePoint> Export() => RustCore.Export(this);
+        public double ExportedValue(double x) => RustCore.Sample(this, x);
+#endif
         public static double Sample(IList<CurvePoint> table, double x)
         {
             if (x <= table[0].X) return table[0].Y;

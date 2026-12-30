@@ -1,133 +1,71 @@
-<p align="center"><img src="doc/assets/lightmove-icon.png" width="64" alt="LightMove"></p>
-
+<p align="center">
+  <img src="doc/assets/lightmove-icon.png" alt="" width="76">
+</p>
 <h1 align="center">轻移 LightMove</h1>
-<p align="center"><strong>少挪手腕，稳准到位。</strong></p>
-<p align="center">适用于 Windows 的鼠标手感调节工具</p>
-<p align="center">Windows 10 / 11 · x64 · 0.6.0 社区预览版 · 离线单文件</p>
-<p align="center">独立维护仓库 · 基于 <a href="https://github.com/RawAccelOfficial/rawaccel/releases/tag/v1.7.1">Raw Accel v1.7.1</a> · 非官方发行版</p>
-<p align="center"><a href="https://github.com/skystart233-code/LightMove/releases">下载</a> · <a href="README.zh-CN.md">使用指南</a> · <a href="CHANGELOG.md">更新记录</a> · <a href="https://github.com/skystart233-code/LightMove/issues">问题反馈</a></p>
+<p align="center"><strong>手少挪一点，光标多走一点。</strong></p>
+<p align="center">Windows 鼠标手感调节工具 · 慢移稳准，轻扫跨屏。</p>
+<p align="center">
+  <a href="https://github.com/skystart233-code/LightMove/releases/download/v0.7.0-preview/LightMove-0.7.0-preview-windows-x64.exe"><strong>下载 Windows x64 单文件</strong></a>
+  &nbsp; · &nbsp; <a href="https://github.com/skystart233-code/LightMove/releases/tag/v0.7.0-preview">0.7.0 预览版与校验值</a>
+  &nbsp; · &nbsp; <a href="README.zh-CN.md">使用指南</a>
+</p>
 
-轻移以**减少手腕反复挪动**为设计目标。灵感来自轨迹球，将普通鼠标熟悉的指向操作与小幅动作跨屏的思路相结合：慢速移动时保留精细定位，较快移动时扩大光标行程。
+从左屏的表格移到右屏的聊天窗口，鼠标已经到了桌沿。把灵敏度调高，跨屏轻松了，回来选一个字却总是划过头。
 
-继续使用现有鼠标，通过可视化曲线，为精细操作和大范围移动分别设置合适的倍率。
+轻移的灵感来自轨迹球。它保留普通鼠标熟悉的指向方式，也借鉴了轨迹球用小动作走长距离的体验。**慢慢挪，保留落点精度。快速轻扫，让光标走得更远。** 你可以继续用手里这只鼠标，减少大幅来回移动手腕和抬起鼠标重新定位的次数。
 
-![LightMove 曲线工作台，示例界面](doc/assets/lightmove-preview.png)
+![轻移首页，左侧开关和实时红点显示当前倍率，下方可选预设、校准手感或管理应用规则](doc/assets/lightmove-home-07.png)
 
-## 核心体验
+<p align="center"><sub>0.7.0 预览版实机界面 · 图中红点使用模拟输入演示</sub></p>
 
-**精细操作，保持可控。** 为慢速移动设置平稳的倍率，便于点击小目标、选择文字和调整细节。
+## 花 15 秒，试出差别
 
-**跨越屏幕，减少往返。** 为较快移动设置更高倍率，以较小的鼠标行程完成较远的光标移动，减少反复挪动与重新摆位的需要。
+1. **先选「均衡顺手」。** 慢慢选中一句话里的一个字，再快速扫向屏幕的另一端。
+2. **用同样的动作再试一次。** 等倒计时结束，手感会自动还原。留意跨屏需要挪多远，以及减速后能不能点准。
+3. **喜欢就保留。** 再点一次预设，选择「保留手感」。之后随时可以用首页大开关对比原速。
 
-**保留习惯，自定义手感。** 延续普通鼠标的握持、指向与点击方式，借鉴轨迹球的小幅跨屏思路，根据设备、屏幕和个人习惯调整移动节奏。
+| 如果你经常… | 可以先试 | 留意这个动作 |
+| --- | --- | --- |
+| 选文字、拉参考线、修图 | 精细办公 | 慢移时能否停在细线边缘 |
+| 在文档、网页和聊天之间切换 | 均衡顺手 | 快移后能否直接点中小按钮 |
+| 用两块屏幕或带鱼屏 | 快速跨屏 | 横扫一次能否减少一次抬鼠标 |
+| 已经习惯自己的移动节奏 | 校准我的手感 | 按平时的习惯慢移、快扫，各 6 秒 |
 
-**找不到指针，轻轻摇一摇。** 快速来回摇晃，指针临时放大约 3 倍；停下后迅速恢复。首页独立开关与操作说明，让查找指针和调节手感各自可控。
+## 一只鼠标，几种用法
 
-## 快速开始
+**画图时求准，切屏时求快。** 在「按应用切换」中给常用软件选一套手感。软件保持前台约两秒后切换，离开时恢复。找不到指针时，快速来回摇晃鼠标就能短暂放大指针。
 
-1. 从 [Releases](https://github.com/skystart233-code/LightMove/releases/tag/v0.6.0-preview) 下载约 26.3 MB 的 Windows x64 单文件 EXE，双击运行。轻移程序、官方驱动和 Microsoft VC++ x64 运行库都在同一个文件内，运行时不再联网下载。普通使用只需这个 EXE；同页的 `.sha256`、源代码 ZIP 与 `SHA256SUMS.txt` 供校验和源码查阅。
-2. 环境已就绪时直接进入轻移。缺少组件时，一屏引导会先安装随附的 Microsoft VC++ 运行库，再安装官方驱动；安装保留 Microsoft 界面、许可和管理员授权。取消后可以重试。
-3. 驱动安装后保存工作并重启一次。软件不会自动重启，只有你在引导页确认后才执行重启。
-4. 进入首页后选择预设，移动鼠标观察实时红点，拖动蓝色控制点调整曲线，点击 **应用曲线** 保存并生效。
+**看得见每一次提速。** 红点跟着手速移动。在「高级曲线」里，灰色虚线是当前手感，蓝点是你能拖动的预览。觉得微调太灵敏，就把左侧蓝点拉低一点。想少挪几厘米，就从右侧小幅加速开始。支持网格吸附、撤回、重做和保存个人预设。
 
-点一下实时手感卡片中的大开关，在原速与轻移之间对比；再点一次即可找回已应用的曲线。使用 **我的预设** 命名保存自己的方案，下次载入预览后再应用。
+**看看今天少挪了多远。** 选填鼠标的硬件 DPI，轻移会估算当天行程，与同样光标位移所需的 1× 行程比较。统计默认关闭，结果只保存在本机。数值是估算，不能用来衡量手腕负担或健康效果。
 
-调整过程只改变预览。驱动就绪后，修改曲线无需重启。
+## 下载与升级
 
-![模拟的离线安装引导页，1280×860](doc/assets/lightmove-setup-offline.png)
+适用于 **Windows 10 / 11 x64**，需要 .NET Framework 4.7.2 或更高版本。[下载 EXE](https://github.com/skystart233-code/LightMove/releases/download/v0.7.0-preview/LightMove-0.7.0-preview-windows-x64.exe) 后直接打开即可。单文件包含 Raw Accel 官方驱动和 Microsoft VC++ x64 运行库，无需另找下载地址。
 
-<sub>上图为模拟引导布局，说明「运行环境 → 鼠标驱动」的安装顺序；不是干净系统安装截图。</sub>
+- **第一次使用**　按引导安装缺少的组件，安装驱动需要管理员授权。请先保存工作，按提示重启。轻移不会自行重启电脑。
+- **从旧版升级**　先在托盘退出旧版，再打开新版。首次解包会尝试带入旧版保存的曲线和个人预设。建议先[备份配置](README.zh-CN.md#本地文件)。已经顺手的曲线可以直接沿用。
+- **核对下载**　社区预览版启动器未做代码签名。请从本仓库的 [Releases](https://github.com/skystart233-code/LightMove/releases) 下载，对照 SHA256SUMS.txt 检查文件。包内沿用 Raw Accel v1.7.1 签名驱动。
 
-## 功能概览
+## 想切回来？
 
-| 功能 | 说明 |
-|---|---|
-| 可视化曲线编辑 | 拖动控制点调整倍率，支持精确数值输入及水平 / 垂直方向分别设置 |
-| 实时效果对照 | 同时显示已生效曲线、待应用曲线及当前鼠标移动位置 |
-| 一键手感对比 | 大开关切换已应用的轻移效果与原速 1×，再次开启找回已调好的曲线 |
-| 我的预设 | 命名保存当前曲线，随时载入预览；支持删除与撤回删除 |
-| 稳定的画布 | 沿用首版适中的图表比例，保留编辑高度，窗口较矮时滚动查看 |
-| 网格与对齐 | 标准 / 精细吸附，Shift 对齐高度，Alt 临时自由拖动 |
-| 撤回与重做 | 支持 Ctrl+Z / Ctrl+Y，本次打开期间保留最近 100 步调整 |
-| 配置备份与恢复 | 应用前备份，写入后核对；可恢复本次打开前的曲线 |
-| 启动与托盘 | 可选登录后自启、后台启动，以及关闭 / 最小化收进托盘 |
-| 摇晃查找指针 | 原生单指针临时放大，约 0.22 秒恢复；首页开关自动保存，拖拽时暂停 |
+| 目的 | 操作 |
+| --- | --- |
+| 马上结束试用 | 按 Esc 或点「还原」。试用窗口正常运行时，15 秒未确认也会还原 |
+| 暂时用 1× | 点首页大开关，或在快捷键可用时按 Ctrl + Alt + F9 |
+| 回到升级时的手感 | 点「恢复初始手感」。这会恢复首次记录的基础曲线，并暂停应用规则 |
+| 完全退出 | 右键托盘图标选择「退出轻移」。已保存的驱动曲线可能继续生效，如需原速请先切回 1× |
 
-### 曲线标记
+轻移根据移动速度调整光标倍率，不会改写鼠标硬件 DPI。1× 以轻移的输入输出为准，Windows 指针设置仍可能影响最终表现。试用期间请保持程序运行。若进程被强制结束或驱动通信失败，请重新打开并检查手感。
 
-| 标记 | 含义 |
-|---|---|
-| 灰色虚线与菱形 | 当前已生效的设置，只读对照 |
-| 蓝色实线与圆点 | 待应用的设置，圆点可拖动 |
-| 实心红点 | 当前移动速度下的实际曲线位置 |
-| 空心橙点 | 应用新设置后的预计位置 |
+## 开发与验证
 
-![保留高度的曲线画布，使用模拟输入展示实时位置](doc/assets/lightmove-curve.png)
+0.7 将曲线插值、校准、试用计时、应用规则匹配和行程估算移入 Rust。Windows 界面与托盘继续使用 C# / WinForms，底层沿用 Raw Accel 驱动和封装库。新旧曲线算法的数值对照、单文件解包校验及桌面交互测试都可在 Windows 上复现。
 
-<sub>界面图使用示例曲线，红点位置来自离线模拟输入；实际使用时跟随真实鼠标移动。</sub>
+[构建说明](rust/README.md) · [架构](docs/ARCHITECTURE.md) · [验证记录](docs/VALIDATION.md) · [更新记录](CHANGELOG.md) · [反馈问题](https://github.com/skystart233-code/LightMove/issues)
 
-### 摇一摇，找回指针
+## 致谢与许可
 
-首页 **摇晃放大指针** 提供独立开关和使用说明：快速来回摇晃即可放大，停下后恢复，按住鼠标键拖拽时暂停。选择即时保存，与偏好设置和托盘菜单同步，无需应用曲线。
+轻移由社区独立维护，基于 [Raw Accel v1.7.1](https://github.com/RawAccelOfficial/rawaccel/releases/tag/v1.7.1) 扩展。感谢上游作者和贡献者。摇晃查找指针功能改编自 [0CCh 的 ShakeToFindCursor](https://github.com/0cch/ShakeToFindCursor)。早期版本保留在[历史仓库](https://github.com/skystart233-code/rawaccel)。
 
-默认箭头采用平滑几何绘制与细描边，屏幕上始终只有一个系统指针；自定义主题优先沿用原样式的高清资源。停止、关闭功能或退出时恢复原指针，独立恢复助手处理主程序意外退出和停顿。应用自己绘制的指针、独占全屏及安全桌面可能不放大。
-
-### 留住顺手的方案
-
-在 **我的预设** 中命名保存办公、绘图或跨屏方案。载入只改变预览，满意后再应用；不需要的方案可删除，也能撤回最近一次删除。
-
-![我的预设，使用离线示例数据](doc/assets/lightmove-presets.png)
-
-### 预设与个性化
-
-| 预设 | 适用侧重 | 高速端倍率 |
-|---|---|---|
-| 精细办公 | 小目标与细节操作 | 1.5× |
-| 均衡顺手 | 兼顾精调与跨屏 | 1.8× |
-| 快速跨屏 | 较大范围的光标移动 | 2.2× |
-
-预设是调整起点，选择后仍需点击 **应用曲线** 才生效。完整操作和快捷键见 [使用指南](README.zh-CN.md)。
-
-### 启动与后台运行
-
-通过首页 **偏好设置** 管理摇晃放大指针、登录后自启和托盘行为。开机自启默认关闭，仅为当前 Windows 用户设置。
-
-关闭或最小化窗口默认收进系统托盘，保留尚未应用的调整。双击托盘图标或再次运行 EXE 可恢复已有窗口；右键托盘图标，选择 **退出轻移** 可结束软件。
-
-退出软件后，驱动仍保持当前已生效的曲线。需要恢复原设置时，请先点击 **恢复原曲线**。
-
-## 系统要求
-
-| 项目 | 要求 |
-|---|---|
-| 操作系统 | Windows 10 / Windows 11 |
-| 架构 | x64 |
-| 运行环境 | .NET Framework 4.7.2+；Visual C++ x64 运行库已随 0.6.0 EXE 提供 |
-| 首次安装 | 先安装随附 VC++ 运行库，再安装官方驱动；需要管理员授权，驱动生效前重启一次 |
-
-当前为社区预览版。界面程序尚无额外代码签名；随附驱动保留官方原文件与签名。单文件已包含 VC++ 运行库，但 **不包含 .NET Framework**：缺少 .NET Framework 4.7.2 的精简系统不能仅靠本 EXE 离线运行。软件不会自动重启。
-
-本机与离屏验证包括 85 项安装专项、1,718 项编辑器 / 桌面检查（含前述 85 项，不重复相加）、7 项真实输入窗口生命周期检查，以及 `--extract-only` 文件 / 哈希 / 许可检查。真实干净系统实装、真实 UAC 取消 / 重试、厂商许可界面、真实 3010 重启后生效与 1638 另一版本场景尚未执行；等待重启 / 取消等自动测试为替身结果。完整边界见 [验证记录](docs/VALIDATION.md)。
-
-## 文档与支持
-
-- [使用指南](README.zh-CN.md)：曲线调节、快捷键、配置与恢复。
-- [更新记录](CHANGELOG.md)：版本功能与变更。
-- [开发指南](docs/DEVELOPMENT.md)：项目结构、构建与测试。
-- [架构说明](docs/ARCHITECTURE.md)：输入、配置及桌面生命周期。
-- [问题反馈](https://github.com/skystart233-code/LightMove/issues)：提交系统环境、软件版本、复现步骤与截图。
-- [参与贡献](CONTRIBUTING.md)：开发约定与贡献方式。
-
-## 项目来源与许可
-
-本仓库是 LightMove 的独立维护仓库 [skystart233-code/LightMove](https://github.com/skystart233-code/LightMove)，默认分支为 `main`。迁移完成后，历史仓库 [skystart233-code/rawaccel](https://github.com/skystart233-code/rawaccel) 保留为公开存档，历史版本与发布资产仍可查阅；最新源码、问题反馈和发布以本仓库为准。
-
-轻移基于 [Raw Accel v1.7.1](https://github.com/RawAccelOfficial/rawaccel/releases/tag/v1.7.1) 扩展中文界面与桌面交互，保留其官方驱动及封装库。Raw Accel 的驱动、封装库与算法版权归上游作者；轻移的界面与桌面交互为社区修改，不代表全部原创，也不是 Raw Accel 官方发行版。感谢 Raw Accel 作者与贡献者。
-
-摇晃查找指针适配自 MIT 项目 [0cch/ShakeToFindCursor](https://github.com/0cch/ShakeToFindCursor)。感谢 0CCh；[来源、改动与许可](third-party/ShakeToFindCursor/NOTICE.md)随软件附带。
-
-第三方组件与完整许可汇总见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)：Raw Accel v1.7.1、ShakeToFindCursor 与 Newtonsoft.Json 13.0.1，均为 MIT 许可；Microsoft Visual C++ 2015-2022 Redistributable (x64) 使用 Microsoft Software License Terms，**不是 MIT**。0.6.0 单文件内置三份完整 MIT 文本和 Microsoft 通知；发布或再分发时必须保留全部许可与通知。旧 0.5.0-preview EXE 的许可缺口是该历史资产的已知事实，不适用于 0.6.0。
-
-“线性手感”描述平顺、可控的操作体验。软件通过可自定义的速度曲线调整光标倍率，不改写硬件 DPI；也支持将曲线拉平，提供固定倍率。减少手腕反复移动是设计目标，实际舒适度因设备与使用习惯而异，尚无医疗功效验证。
-
-MIT License · Copyright (c) 2020 a1xd。详见 [LICENSE](LICENSE)。
+项目采用 [MIT 许可](LICENSE)。Raw Accel、ShakeToFindCursor 和 Newtonsoft.Json 的许可随包提供。Microsoft Visual C++ Redistributable 适用 Microsoft 自身许可。详见[第三方声明与分发要求](THIRD_PARTY_NOTICES.md)。
